@@ -1860,22 +1860,34 @@ function renderDirecto(){
   var sp = $('#dProv'); if(sp){ sp.value = dSel; sp.onchange = function(){ go2(this.value); }; }
   var sn = $('.map .sel', el); if(sn) sn.parentNode.insertBefore(sn, sn.classList.contains('up') ? null : $('.map .up', el));
 }
+function ultDatos(d){
+  var t = d.actualizado ? Date.parse(d.actualizado) || 0 : 0, dia = C.meta.eleccion, x;
+  ((d.participacion || {}).avances || []).forEach(function(a){ x = a.actProv ? Date.parse(a.actProv) : Date.parse(dia + 'T' + a.h + ':00+01:00'); if(x > t) t = x; });
+  if(S.pieDeUrna && S.pieDeUrna.hora){ x = Date.parse(dia + 'T' + S.pieDeUrna.hora + ':00+01:00'); if(x > t) t = x; }
+  return t ? new Date(t).toISOString() : null;
+}
+function lineaAct(d){
+  var u = ultDatos(d); if(!u) return '';
+  return '<p class="small muted ui" style="margin:6px 0 0">Última actualización de datos: <b>' + hm(u) +
+    (new Date(u).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) !== C.meta.eleccion ? ' del ' + fecha(new Date(u).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })).replace(/ \d{4}$/, '') : '') +
+    '</b>' + (d.definitivo ? '' : ' · la página los vuelve a leer cada minuto') + '</p>';
+}
 function dEstado(d, f){
   var ahora = d.ahora ? Date.parse(d.ahora) : Date.now(), pa = d.participacion || {}, h = '<div class="card"><div class="row between"><p class="eyebrow">';
   if(f === 'antes'){
     var min = Math.max(0, Math.round((CIERRE - ahora)/60000));
-    return h + 'Elecciones generales del 29-N</p><span class="live"><i></i>En directo</span></div><div class="count"><span class="n num">Hoy</span><h2>se vota</h2></div>' +
+    return h + 'Elecciones generales del 29-N</p><span class="live"><i></i>En directo</span></div>' + lineaAct(d) + '<div class="count"><span class="n num">Hoy</span><h2>se vota</h2></div>' +
       '<p class="lead">' + (min > 0 ? 'Los colegios cierran a las 20:00, dentro de <b>' + dur(min) + '</b>.' : 'Los colegios ya han cerrado: el recuento empieza en unos minutos.') + ' En Canarias cierran a las 20:00 de allí, una hora más tarde. Desde el cierre, aquí verás cómo avanza el recuento, actualizado cada minuto.</p></div>';
   }
   var e = d.escrutado || 0, fin = f === 'final';
   var def = fin && d.definitivo, av = pa.avances || [], ult = av[av.length - 1];
   var pp = pa.final ? pa.final : ult, pTxt = pa.final ? (fin ? 'participación' : 'participación en lo escrutado') : ult ? 'participación a las ' + esc(ult.h) : 'participación';
-  h += (def ? 'Escrutinio general terminado' : fin ? 'Recuento de la noche terminado' : 'Recuento en curso') + '</p><span class="live' + (fin ? ' done' : '') + '"><i></i>' + (def ? 'Definitivo' : fin ? 'Provisional' : 'En directo') + '</span></div>' +
+  h += (def ? 'Escrutinio general terminado' : fin ? 'Recuento de la noche terminado' : 'Recuento en curso') + '</p><span class="live' + (fin ? ' done' : '') + '"><i></i>' + (def ? 'Definitivo' : fin ? 'Provisional' : 'En directo') + '</span></div>' + lineaAct(d) +
     '<div class="duo"><div><div class="count"><span class="n num">' + (pp ? nf(pp.p, 1) + ' %' : '—') + '</span></div><h2 style="font-size:1rem;margin-top:4px">' + pTxt + '</h2>' +
       (pp && pp.p23 != null ? '<p class="sub">En 2023: ' + nf(pp.p23, 1) + ' % ' + delta(pp.p, pp.p23) + '</p>' : '') + '</div>' +
     '<div><div class="count"><span class="n num">' + nf(e, 1) + ' %</span></div><h2 style="font-size:1rem;margin-top:4px">escrutado</h2>' +
       '<div class="prog" role="progressbar" aria-label="Mesas escrutadas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + e + '"><i style="width:' + Math.min(100, e) + '%"></i></div></div></div>' +
-    (d.actualizado ? '<p class="small muted ui" style="margin:10px 0 0">Datos ' + cuando(d.actualizado) + (d.definitivo ? '' : ' · la página los vuelve a leer cada minuto') + '</p>' : '');
+    '';
   if(!fin && e < 40) h += '<p class="note" style="margin-top:12px">Al principio llegan sobre todo los votos de municipios pequeños; los de las grandes ciudades se cuentan más tarde. Con menos de la mitad escrutado, los escaños aún pueden cambiar bastante.</p>';
   if(def) h += '<p class="note" style="margin-top:12px">Resultado del escrutinio general: ya incluye el voto por correo y el de los españoles que viven en el extranjero.' + (d.notaDefinitivo ? ' ' + esc(d.notaDefinitivo) : '') + '</p>';
   else if(fin) h += '<p class="note" style="margin-top:12px">Es el resultado provisional de la noche, con el voto por correo ya incluido. Falta el de los españoles que viven en el extranjero, que se suma en el escrutinio general unos días después y puede mover algún escaño. Esta página se actualizará cuando esté.</p>';
