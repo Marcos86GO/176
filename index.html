@@ -1845,7 +1845,8 @@ function renderDirecto(){
   if(window.PE_DEMO) html += '<p class="note"><b class="ui">Demo con datos inventados.</b> Usa la barra de abajo para avanzar por la noche electoral.</p>';
   html += dEstado(d, f);
   if(f === 'antes' || !d.escanos){
-    html += dParticipacion(d.participacion || {}) + dPartMapa(d, f);
+    // antes del recuento: las encuestas a pie de urna (desde las 20:00) arriba, como en Intención
+    html += (PU ? cardPieDeUrna() : '') + dParticipacion(d.participacion || {}) + dPartMapa(d, f);
     html += '<div class="card"><p class="eyebrow">Esta noche</p><h2>Qué verás aquí desde las 20:00</h2><ul class="lead" style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px"><li>Cuánto se ha escrutado y cómo va el reparto del Congreso y del Senado, actualizado cada pocos minutos.</li><li>Quién suma mayoría y quién va primero en cada provincia.</li><li>Cuánto se separa el resultado de la última media de sondeos publicada antes de la veda, la que ves en Intención.</li></ul></div>';
   } else html += dCam === 'senado' && haySenado(d) ? dSenado(d, f) + dSondeosSen(d, f) + dPactosSen(d, f) + dModos(d, f) + dMapaSen(d, f) + dPartMapa(d, f) :
     dCongreso(d, f) + dSondeos(d, f) + dPactos(d, f) + dModos(d, f) + dMapa(d, f) + dPartMapa(d, f);
@@ -1877,7 +1878,7 @@ function dEstado(d, f){
   if(f === 'antes'){
     var min = Math.max(0, Math.round((CIERRE - ahora)/60000));
     return h + 'Elecciones generales del 29-N</p><span class="live"><i></i>En directo</span></div>' + lineaAct(d) + '<div class="count"><span class="n num">Hoy</span><h2>se vota</h2></div>' +
-      '<p class="lead">' + (min > 0 ? 'Los colegios cierran a las 20:00, dentro de <b>' + dur(min) + '</b>.' : 'Los colegios ya han cerrado: el recuento empieza en unos minutos.') + ' En Canarias cierran a las 20:00 de allí, una hora más tarde. Desde el cierre, aquí verás cómo avanza el recuento, actualizado cada minuto.</p></div>';
+      '<p class="lead">' + (min > 0 ? 'Los colegios cierran a las 20:00, dentro de <b>' + dur(min) + '</b>.' : 'Los colegios ya han cerrado. Interior da los primeros datos del recuento a partir de las 21:00, cuando cierran también los de Canarias; mientras, abajo tienes las encuestas a pie de urna.') + (min > 0 ? ' En Canarias cierran a las 20:00 de allí, una hora más tarde. Desde el cierre, aquí verás cómo avanza el recuento, actualizado cada minuto.' : '') + '</p></div>';
   }
   var e = d.escrutado || 0, fin = f === 'final';
   var def = fin && d.definitivo, av = pa.avances || [], ult = av[av.length - 1];
