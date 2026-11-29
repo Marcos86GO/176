@@ -6,7 +6,7 @@ Dirección pública de la web desde el 13-N: **https://quiensuma176.pages.dev** 
 
 Este documento recoge todo lo necesario para publicar y mantener la pestaña «En Vivo» (después «Resultados») de las elecciones generales del 29 de noviembre de 2026. Sirve para que cualquier sesión de Claude (o una persona) pueda retomar el trabajo aunque se pierda la conversación en la que se preparó.
 
-Última revisión: 13 de noviembre de 2026 (tarde): cambios pedidos por el usuario en la veda, la pestaña «En Vivo» y la XVI Legislatura (apartado 9).
+Última revisión: 29 de noviembre de 2026 (mañana): tareas de las 11:15, 14:40 y 18:40 sustituidas por versiones corregidas, desvío ajustado por provincia y dónde salen los resultados (apartado 1). Antes, 13 de noviembre (tarde): veda, «En Vivo» y XVI Legislatura (apartado 9).
 
 ## 1. Qué se publica
 
@@ -15,6 +15,7 @@ Este documento recoge todo lo necesario para publicar y mantener la pestaña «E
 - La página vuelve a leer `data/escrutinio.js` cada minuto hasta que el resultado sea definitivo (`definitivo: true`).
 - **Escaños por provincia con un mínimo escrutado** (`MIN_PROV = 25` en `index.html`): los escaños de una provincia solo se suman al Congreso, a «¿Quién suma 176?» y al desvío cuando esa provincia lleva al menos el 25 % escrutado; hasta entonces salen grises, «por asignar», y se dice cuántos quedan y en cuántas provincias. Con `fase: "final"` se cuentan todos. En el Senado se usa `senado.prov` si existe (mismo umbral por provincia) y, si no, `senado.escrutado` de toda España.
 - **Veda** (cambio del 13-N): la ley solo prohíbe publicar sondeos nuevos, así que del 24-N a las 00:00 al 29-N a las 20:00 la pestaña Intención, la estimación del mapa y las fichas de partido siguen visibles con los últimos sondeos publicados hasta el 23-N, sin actualizar y con un aviso arriba. `data/sondeos.js` ya no se vacía ni se restaura (se quitaron `herramientas/veda.py` y `captura.py`). La tarea diaria de sondeos no lo toca esos días.
+- **Dónde salen los resultados del 29-N** (decisión del usuario, 29-N): en «En Vivo» / «Resultados» y en el Mapa, ambos desde `data/escrutinio.js`. La pestaña Intención no muestra resultados: se queda con la última media antes de la veda y las encuestas a pie de urna, y no hay que rellenar `sondeos.resultado`. En la XVI Legislatura no se borra: pasa a ser «Sondeos», con el filtro «2023–2026» (este archivo de antes del 29-N, intacto) y «2026–Presente». El usuario quiere conservar esos datos para poder usarlos en el futuro: no borrar ni vaciar `data/sondeos.js`, `data/serie.js` ni `data/encuestas.json`.
 - Contenido de la pestaña, según la fase:
   - **antes** (12:00–20:00): «Hoy se vota», cuenta atrás al cierre de los colegios, la tarjeta de participación (siempre visible, con los avances de las 14:00 y las 18:00 «pendientes» hasta que lleguen, frente a 2023) y la tarjeta «Esta noche», que explica qué aparecerá desde las 20:00.
   - **recuento** y **final**:
@@ -83,21 +84,21 @@ Comprobado en el ensayo del 26-N; el detalle, en `docs/fuentes-29N.md`.
 
 ## 5. Tareas programadas
 
-Todas se ejecutan en la conversación `session_01PUGr7biere6byqxXUQMTp9` (fijada; no hay que archivarla). Horas peninsulares.
+Todas se ejecutan en la conversación `session_01PUGr7biere6byqxXUQMTp9` (fijada; no hay que archivarla), salvo las marcadas con * (`session_01PUGr7dB9qhHXg6t6FjYqxK`) o con † (`session_01PUGr7eNsKLeH2dp61eMfK9`, la conversación del 29-N; tampoco hay que archivarla). Horas peninsulares.
 
 | Cuándo | Tarea | Id |
 |---|---|---|
 | Dom 22-N 21:17 | Publicación en `main` de la rama `claude/upbeat-dijkstra-ticmkk`, con pruebas de cada fase; si falla, no publica y avisa | `trig_011sMcDi3GUXSoD1fGSbuMAk` * |
 | Lun 23-N 23:10 | Últimos sondeos publicados hasta el 23-N y, si falta, el código en `main` (no retira nada) | `trig_01Rhtpt8Qd1HmY81gmVrHi26` * |
 | Jue 26-N 18:10 | Ensayo: fuentes, script y prueba; informe al usuario | `trig_013T2ksYh4XZ7hQFRUiCWW1B` |
-| 15-N a 28-N, 13:41 | Programas electorales: incorpora a Propuestas los que se publiquen y los cambios de los ya publicados (marcas «Programa» y «Novedad», esta durante dos días) y actualiza las posiciones del test de afinidad (conversación `session_01PUGr7f6hFknfAoyfvoneXF`; sustituye a `trig_01JaAPu6Ud9MZRnrk3ynEjZQ`, desactivada) | `trig_017CTNY4uAaGHeYy368MFMLW` |
+| 15-N a 28-N, 13:41 (terminada; desactivada el 29-N para que no vuelva en 2027) | Programas electorales: incorpora a Propuestas los que se publiquen y los cambios de los ya publicados (marcas «Programa» y «Novedad», esta durante dos días) y actualiza las posiciones del test de afinidad (conversación `session_01PUGr7f6hFknfAoyfvoneXF`; sustituye a `trig_01JaAPu6Ud9MZRnrk3ynEjZQ`, desactivada) | `trig_017CTNY4uAaGHeYy368MFMLW` |
 | Diaria 06:17 | Test de afinidad: exporta de GoatCounter (API, clave en los secretos del entorno para politica176.goatcounter.com) y agrega en `data/afinidad.js`; con 500 respuestas aparece la pestaña «Afinidad» | `trig_01BkfjHdFDRZQapjYrzUkZnS` * |
 | Vie 27-N 11:23 | Senado por provincias: `data/senado2023.js` (senadores de 2023) y `senado.prov` en el script del recuento | `trig_01RofyMgpZwhgEpUNNV7ZaA8` * |
-| Dom 29-N 11:15 | Comprobar «En Vivo» en `main` y traer el script del ensayo | `trig_015aio5wSUeh2XLRiMq9Ai4y` * |
+| Dom 29-N 11:15 | Comprobar «En Vivo» en `main` sin fusionar ninguna rama (sustituye a `trig_015aio5wSUeh2XLRiMq9Ai4y`, pausada porque mandaba fusionar `claude/upbeat-dijkstra-ticmkk`) | `trig_013UnTMHpCNE5StGNTNPqWvy` † |
 | 14:10, 14:20, 14:30, 15:00 | Avance de participación de las 14:00 (si ya está, no hace nada) | `trig_0157yt9vH9Edw7CBAW6nFsb2`, `trig_01DbEPnFRAoEYqB2oLsW41mo`, `trig_01CxXijrNfgwQTVSBXSn69c2`, `trig_01Xa6qaUkZsdjKP96oSMQTwc` * |
-| 14:40 | Avance de participación de las 14:00 | `trig_01Q6NLaGJdYHxq5yaPnTJMk9` |
+| 14:40 | Avance de participación de las 14:00, sin duplicarlo si ya está (sustituye a `trig_01Q6NLaGJdYHxq5yaPnTJMk9`, pausada) | `trig_01D4NgYh6brNM4KAHPBjvW4Q` † |
 | 18:10, 18:20, 18:30, 19:00 | Avance de participación de las 18:00 (si ya está, no hace nada) | `trig_01RevCoATPgChko5gfHHv7gt`, `trig_015SdPuGXyGCBhgC2oNcur54`, `trig_015fHvh7ygpaKafXF2afKH1k`, `trig_01Y9ZjaJMVstLzGDkEkBGmrG` * |
-| 18:40 | Avance de participación de las 18:00 | `trig_011C6FHWK5DuHB87o56oJrHA` |
+| 18:40 | Avance de participación de las 18:00, sin duplicarlo si ya está (sustituye a `trig_011C6FHWK5DuHB87o56oJrHA`, pausada) | `trig_01DVrWjYv2NinYm1jSuoVYTj` † |
 | 20:05 | Encuestas a pie de urna en `sondeos.pieDeUrna` | `trig_01BwjpWb6kvyiakuxun8JDNt` * |
 | 20:25 | Repaso de las encuestas a pie de urna (conversación `session_01PUGr7cCgL8ibd3355u7m8c`) | `trig_01MKDAHvBqSVUPemihk8zU97` |
 | 20:15 … 01:00, cada 15 min | Recuento (20 tareas, una por hora indicada) | ver lista abajo |
@@ -108,11 +109,11 @@ Todas se ejecutan en la conversación `session_01PUGr7biere6byqxXUQMTp9` (fijada
 
 Tareas del recuento: 20:15 `trig_01Ch1GWJRDfpS962nRCV5egV` · 20:30 `trig_01PuVguUxgGrbyrzuUSTfgM2` · 20:45 `trig_01QYDi6F23YYotJRHnQbDRBK` · 21:00 `trig_015WVUxnd6aCkQ59UQQibvUL` · 21:15 `trig_018Eemwg78rtGYDGzoBNt64s` · 21:30 `trig_01RqiDMw7pgGVzT4X9Pwi9m5` · 21:45 `trig_018a1HFkXqdHxKmM9ok8qa7k` · 22:00 `trig_01RvfJ8u9C8ad5RKisjQ7cqq` · 22:15 `trig_01TgrnczU3y1bLss7m2D6X2n` · 22:30 `trig_01XUq54J4ZGzX7wcnaNVwrWi` · 22:45 `trig_01KUgGcyBFL6AdTDwEpronA8` · 23:00 `trig_019ue3ZNh4bfUicR34kujAwy` · 23:15 `trig_01XEGgphEnsWHv2KvxPCWY5U` · 23:30 `trig_014W7nu7mF1LT45oaQrcYX8S` · 23:45 `trig_011wJ1pNibPNEWvrU9P6HPv2` · 00:00 `trig_01YaMtqBfZLq2fwhLny5u5P9` · 00:15 `trig_01G1qMnAZ1ynaYJocoXrqDeh` · 00:30 `trig_013vKaenkJgSyqJsH78yu79Z` · 00:45 `trig_01XzHS1hBFan8jq85KS7rzoQ` · 01:00 `trig_01EdiWVLf7LJ1yqayA4MQrQR`.
 
-\* Tareas creadas el 13-N en la conversación `session_01PUGr7dB9qhHXg6t6FjYqxK`; las demás están en `session_01PUGr7biere6byqxXUQMTp9` salvo que se diga otra cosa.
+\* Tareas creadas el 13-N en la conversación `session_01PUGr7dB9qhHXg6t6FjYqxK`. † Tareas creadas el 29-N en `session_01PUGr7eNsKLeH2dp61eMfK9`. Las demás están en `session_01PUGr7biere6byqxXUQMTp9` salvo que se diga otra cosa.
 
 Pausadas el 13-N (por el cambio de la veda; se pueden borrar): «23-N 23:55: veda en main» `trig_01F2C8RGtZW7ySbBFxWyBVBW`, «23-N 23:45: copias de la web antes de la veda» `trig_017Tz82yiQcoDXu6aZXtjrG7`, «29-N 20:05: fin de la veda (restaurar Intención)» `trig_01TVvoaLDyLFQucUycuTFedc` y «Publicar la pestaña Resultados del 29-N» `trig_017Uh3Ae3uGb6vmQu11qdB5Q`.
 
-Además existe la tarea diaria «Actualización diaria 176», ajena a este plan, que actualiza `data/sondeos.js` a diario y, desde el 29-N, rellena `resultado` en ese archivo para las pestañas Intención y Mapa. Es compatible porque toca otro archivo.
+La tarea diaria «Actualización diaria 176» (sondeos) está desactivada desde el 26-N y así se queda: el usuario decidió el 29-N que los resultados no van en Intención, así que `sondeos.resultado` sigue en `null` y el Mapa los toma de `data/escrutinio.js`.
 
 ## 6. Qué hace cada tarea
 
