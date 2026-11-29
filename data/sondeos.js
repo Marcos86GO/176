@@ -1635,13 +1635,47 @@ window.PE=window.PE||{};window.PE.sondeos=
     "tipo": "a pie de urna",
     "n": null,
     "v": {
-     "PP": 33.1
+     "PP": 33.1,
+     "PSOE": 28.8,
+     "VOX": 16.9,
+     "FA": 4.7
     },
     "fu": {
      "t": "El Español, directo del 29-N (20:03)",
      "u": "https://www.elespanol.com/espana/20261129/resultados-elecciones-generales-2026-escrutinio-directo-encuestas-colegios-electorales-ultima-hora-pp-psoe-vox/1003744472492_10.html"
     },
-    "nota": "Escaños publicados: PP 131-141 (137 lo más probable), PSOE 111-120, Vox 48-57, Frente Amplio 4-8; no da el resto de partidos, así que sus escaños no entran en la media. De voto solo publica el del PP."
+    "nota": "Voto publicado por El Español y recogido por Público. Escaños publicados: PP 131-141, PSOE 111-120, Vox 48-57, Frente Amplio 4-8; no hemos podido confirmar el reparto del resto de partidos, así que sus escaños no entran en la media."
+   },
+   {
+    "i": "SW Demoscopia",
+    "m": "La Séptima",
+    "tipo": "sondeo diario al cierre de los colegios",
+    "n": null,
+    "v": {
+     "PSOE": 33.0,
+     "PP": 30.2,
+     "VOX": 15.3,
+     "FA": 7.0,
+     "PODEMOS": 1.4
+    },
+    "e": {
+     "PSOE": "130-140",
+     "PP": "120-132",
+     "VOX": "47",
+     "FA": "8-13",
+     "ERC": "10",
+     "JUNTS": "4",
+     "PNV": "3",
+     "BNG": "2",
+     "ADELANTE": "3",
+     "CC": "1",
+     "PODEMOS": "0"
+    },
+    "fu": {
+     "t": "Público, directo del 29-N (sondeos al cierre de los colegios)",
+     "u": "https://www.publico.es/politica/elecciones-generales-29n-directo-3.html"
+    },
+    "nota": "Escaños centrales: PSOE 137 y PP 124 más 2 de UPN (aquí el PP incluye a UPN: 120-132). Da también 7 escaños en Euskadi a un partido que la fuente no nombra; no se incluyen. Voto del PP sin UPN."
    }
   ],
   "nota": "Encuestas publicadas a las 20:00 del 29-N al cierre de los colegios. No son votos contados."
