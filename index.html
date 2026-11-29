@@ -318,7 +318,7 @@ table.tmat td.max{font-weight:800;color:var(--ink)}
 .map path,.map circle{stroke:var(--card);stroke-width:.8;cursor:pointer;vector-effect:non-scaling-stroke}
 .map .sel{stroke:var(--ink);stroke-width:2.4}
 .map .frame{fill:none;stroke:var(--line);stroke-width:1;pointer-events:none}
-.pgrad{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--muted)}.pgrad i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#12867C,var(--line2) 50%,#C2620F)}
+.pgrad{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.8rem;color:var(--muted)}.pgrad i{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#5A4334,#9E5C28 50%,#F28C28)}
 .plist{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px;margin-top:12px}.plist h3{font-size:.85rem;margin:0 0 4px}.plist ol{margin:0;padding:0;list-style:none;font-size:.9rem}.plist li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:3px 0;border-bottom:1px solid var(--line2)}.plist li .pv{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* provincias con cambio de escaños: borde oscuro y en relieve (se dibujan las últimas, levantadas y con sombra) */
 .map .up{stroke:var(--ink);stroke-width:2.2;transform:translate(0,-5px);filter:drop-shadow(0 3px 2.5px rgba(0,0,0,.42))}
@@ -1931,32 +1931,37 @@ function dPartMapa(d, f){
   var V = X.v, codes = Object.keys(V), nac = X.nac;
   if(nac == null){ var sp = 0, sw = 0; codes.forEach(function(c){ sp += V[c].p * PROV[c].V; sw += PROV[c].V; }); nac = sw ? sp / sw : 0; }
   var con23 = codes.some(function(c){ return V[c].d != null; }); if(!con23) pModo = 'media';
-  var x = function(c){ return pModo === 'media' ? V[c].p - nac : V[c].d; };
+  var x = function(c){ return pModo === 'media' ? V[c].p : V[c].d; };
   // escala: el 90 % de las provincias cabe en ella; las más extremas (a menudo Ceuta y Melilla) salen con el color al máximo
-  var abs = codes.map(function(c){ return Math.abs(x(c) || 0); }).sort(function(a, b){ return a - b; }), mx = Math.max(3, Math.ceil(abs[Math.floor(0.9 * (abs.length - 1))] || 0));
+  // escala de un solo tono entre el percentil 5 y el 95: las más extremas (a menudo Ceuta, Melilla o Canarias) toman el color del borde
+  var vals = codes.map(x).filter(function(v){ return v != null; }).sort(function(a, b){ return a - b; }), lo = vals[Math.floor(0.05 * (vals.length - 1))] || 0, hi = vals[Math.floor(0.95 * (vals.length - 1))] || 0;
+  if(hi - lo < 0.5) hi = lo + 0.5;
+  var STOPS = [[90, 67, 52], [158, 92, 40], [242, 140, 40]];
+  var marron = function(t){ t = Math.max(0, Math.min(1, t)); var i = t < 0.5 ? 0 : 1, u = t < 0.5 ? t * 2 : (t - 0.5) * 2, a = STOPS[i], b = STOPS[i + 1];
+    return 'rgb(' + [0, 1, 2].map(function(j){ return Math.round(a[j] + (b[j] - a[j]) * u); }).join(',') + ')'; };
   var orden = codes.slice().sort(function(a, b){ return V[b].p - V[a].p; }), shapes = '';
   Object.keys(PROV).forEach(function(c){ var g = MAPA.prov[c], v = V[c] ? x(c) : null;
-    var fill = v == null ? 'var(--line2)' : (v >= 0 ? '#C2620F' : '#12867C'), op = v == null ? 1 : (0.15 + 0.85 * Math.min(1, Math.abs(v) / mx)).toFixed(2);
+    var fill = v == null ? 'var(--line2)' : marron((v - lo) / (hi - lo));
     var tip = PROV[c].n + '\n' + (V[c] ? 'Participación ' + X.cuando + ': ' + nf(V[c].p, 1) + ' %\nFrente a la media de España (' + nf(nac, 1) + ' %): ' + sgn(V[c].p - nac) + ' puntos' + (V[c].d != null ? '\nFrente a ' + X.ref23 + ': ' + sgn(V[c].d) + ' puntos' : '') : 'Sin dato todavía');
-    var at = ' data-pc="' + c + '" style="fill:' + fill + ';fill-opacity:' + op + '" data-tip="' + esc(tip) + '" tabindex="0" role="img" aria-label="' + esc(tip.replace(/\n/g, '. ')) + '"';
+    var at = ' data-pc="' + c + '" style="fill:' + fill + '" data-tip="' + esc(tip) + '" tabindex="0" role="img" aria-label="' + esc(tip.replace(/\n/g, '. ')) + '"';
     shapes += g.w < 8 ? '<circle cx="' + g.c[0] + '" cy="' + g.c[1] + '" r="7"' + at + '/>' : '<path d="' + g.d + '"' + at + '/>'; });
   var li = function(c){ return '<li><span>' + esc(PROV[c].n) + '</span><span class="pv"><b>' + nf(V[c].p, 1) + ' %</b>' + (V[c].d != null ? ' ' + delta(V[c].p, V[c].p - V[c].d) : '') + '</span></li>'; };
   var top = orden.slice(0, 5), bot = orden.slice(-5).reverse(), maxC = orden[0], minC = orden[orden.length - 1];
   var sube = codes.filter(function(c){ return V[c].d != null; }).sort(function(a, b){ return V[b].d - V[a].d; });
-  var seg = con23 ? '<div class="seg" role="group" aria-label="Comparar con" style="margin-top:10px"><button type="button" data-pmodo="media" aria-pressed="' + (pModo === 'media') + '">Frente a la media</button><button type="button" data-pmodo="2023" aria-pressed="' + (pModo === '2023') + '">Frente a 2023</button></div>' : '';
+  var seg = con23 ? '<div class="seg" role="group" aria-label="Comparar con" style="margin-top:10px"><button type="button" data-pmodo="media" aria-pressed="' + (pModo === 'media') + '">Participación</button><button type="button" data-pmodo="2023" aria-pressed="' + (pModo === '2023') + '">Frente a 2023</button></div>' : '';
   var lead = 'Se vota más en ' + esc(PROV[maxC].n) + ' (' + nf(V[maxC].p, 1) + ' %) y menos en ' + esc(PROV[minC].n) + ' (' + nf(V[minC].p, 1) + ' %).' +
     (sube.length ? ' Donde más ha subido frente a ' + X.ref23 + ': ' + esc(PROV[sube[0]].n) + ' (' + sgn(V[sube[0]].d) + ' puntos).' : '') +
     (X.n < 52 ? ' Hay datos de ' + X.n + ' de 52 provincias.' : '');
-  var ley = pModo === 'media' ? ['Menos que la media', 'Más que la media'] : ['Menos que en 2023', 'Más que en 2023'];
+  var ley = pModo === 'media' ? ['Menos: ' + nf(lo, 1) + ' %', 'Más: ' + nf(hi, 1) + ' %'] : ['Menos: ' + sgn(lo) + ' p.', 'Más: ' + sgn(hi) + ' p.'];
   return '<div class="card"><div class="row between"><p class="eyebrow">Participación por provincias · ' + esc(X.cuando) + '</p>' + (f === 'final' ? '' : '<span class="live"><i></i>En vivo</span>') + '</div>' +
     '<h2>Ha votado el ' + nf(nac, 1) + ' %' + (X.avance ? ' a las ' + esc(X.h) : '') + ': ¿dónde se vota más?</h2><p class="lead">' + lead + '</p>' + seg +
     '<svg class="map" viewBox="' + (MAPA.vb ? MAPA.vb.join(' ') : '0 0 ' + MAPA.w + ' ' + MAPA.h) + '" role="group" aria-label="Mapa de participación por provincias"><path class="frame" d="' + MAPA.border + '"/>' + shapes + '</svg>' +
     '<div class="pgrad" aria-hidden="true"><span>' + ley[0] + '</span><i></i><span>' + ley[1] + '</span></div>' +
-    '<p class="small muted ui" style="margin:4px 0 0;text-align:center">Color más intenso: más diferencia (' + mx + ' puntos o más)' + (pModo === 'media' ? ' frente al ' + nf(nac, 1) + ' % de España' : ' frente a ' + X.ref23) + '</p>' +
+    '<p class="small muted ui" style="margin:4px 0 0;text-align:center">' + (pModo === 'media' ? 'Marrón más vivo: se vota más. Más oscuro y apagado: se vota menos. Media de España: ' + nf(nac, 1) + ' %.' : 'Marrón más vivo: más ha subido la participación frente a ' + X.ref23 + '. Más oscuro: menos ha subido.') + '</p>' +
     '<div class="plist"><div><h3>Donde más se vota</h3><ol>' + top.map(li).join('') + '</ol></div><div><h3>Donde menos se vota</h3><ol>' + bot.map(li).join('') + '</ol></div></div>' +
     (X.avance ? '<p class="note" style="margin-top:12px">En Canarias los colegios abren y cierran una hora más tarde: a las ' + esc(X.h) + ' de la Península allí es una hora menos, por eso su participación sale más baja en los avances.</p>' : '') +
     (X.fu && X.fu.u ? '<p class="src">Fuente: <a href="' + esc(X.fu.u) + '" target="_blank" rel="noopener">' + esc(X.fu.t) + '</a></p>' : '') +
-    hint('Porcentaje del censo que ha votado en cada provincia ' + esc(X.cuando) + (X.avance ? ', según el avance del Ministerio del Interior' : ', según el recuento') + '. «Frente a la media» pinta en marrón las provincias donde se vota más que en el conjunto de España y en verde donde se vota menos; «Frente a 2023», donde se vota más o menos que en ' + esc(X.ref23) + '. La cifra pequeña de las listas es la diferencia con 2023 en puntos. No incluye el voto de los españoles en el extranjero. Toca una provincia para ver sus cifras.') + '</div>';
+    hint('Porcentaje del censo que ha votado en cada provincia ' + esc(X.cuando) + (X.avance ? ', según el avance del Ministerio del Interior' : ', según el recuento') + '. Con «Participación», el marrón es más vivo cuanto más se vota y más oscuro y apagado cuanto menos; con «Frente a 2023», cuanto más ha subido o bajado la participación respecto a ' + esc(X.ref23) + '. Las provincias por encima o por debajo de casi todas las demás toman el color del extremo. La cifra pequeña de las listas es la diferencia con 2023 en puntos. No incluye el voto de los españoles en el extranjero. Toca una provincia para ver sus cifras.') + '</div>';
 }
 function dMapa(d, f){
   var PR = d.prov || {}, codes = Object.keys(PROV).sort(function(a,b){ return PROV[a].n.localeCompare(PROV[b].n, 'es'); }), wins = {}, shapes = '', marcas = '', nChg = 0, sinDatos = 0;
