@@ -9,21 +9,21 @@
 <!-- La web se sirve en dos direcciones con los mismos archivos de main: quiensuma176.pages.dev (Cloudflare) y
      marcos86go.github.io/176 (GitHub Pages). GitHub Pages ya no redirige a Cloudflare (29-N): en España algunos operadores
      bloquean direcciones de Cloudflare durante los partidos de LaLiga y la web no carga; la de GitHub sigue funcionando. -->
-<link rel="canonical" href="https://quiensuma176.pages.dev/">
+<link rel="canonical" href="https://marcos86go.github.io/176/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="176">
 <meta property="og:locale" content="es_ES">
-<meta property="og:url" content="https://quiensuma176.pages.dev/">
+<meta property="og:url" content="https://marcos86go.github.io/176/">
 <meta property="og:title" content="176 · ¿Quién suma la mayoría?">
 <meta property="og:description" content="Congreso, Senado y elecciones generales del 29-N: votaciones explicadas, sondeos, propuestas de cada partido, test de afinidad y resultados en directo.">
-<meta property="og:image" content="https://quiensuma176.pages.dev/icons/compartir.png">
+<meta property="og:image" content="https://marcos86go.github.io/176/icons/compartir.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="176: ¿Quién suma la mayoría? Hemiciclo del Congreso">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="176 · ¿Quién suma la mayoría?">
 <meta name="twitter:description" content="Congreso, Senado y elecciones generales del 29-N: votaciones, sondeos, propuestas, test de afinidad y resultados en directo.">
-<meta name="twitter:image" content="https://quiensuma176.pages.dev/icons/compartir.png">
+<meta name="twitter:image" content="https://marcos86go.github.io/176/icons/compartir.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icono.svg" type="image/svg+xml">
 <link rel="icon" href="icons/icono-192.png" type="image/png" sizes="192x192">
@@ -1487,7 +1487,7 @@ function renderTest(){
    Una imagen cuadrada (canvas) con los porcentajes y un enlace que abre el test a quien lo reciba (#test). En el móvil se
    usa el menú de compartir del sistema, con la imagen si lo admite; en el ordenador, descargar la imagen, copiar el texto o
    abrir WhatsApp, X o Telegram. A GoatCounter solo llega que alguien ha pulsado un botón de compartir, nunca el resultado. */
-var T_URL = 'https://quiensuma176.pages.dev/?ref=test#test', tImg = { code: '', blob: null, url: '' };
+var T_URL = 'https://marcos86go.github.io/176/?ref=test#test', tImg = { code: '', blob: null, url: '' };
 function tRes(){ var R0 = tCalc().filter(function(r){ return r.pct != null; }), top = R0.length ? R0[0].pct : null; return { R: R0, top: top, tops: R0.filter(function(r){ return r.pct === top; }) }; }
 function tTexto(){
   var x = tRes();
@@ -1522,7 +1522,7 @@ function tDibujar(){
   });
   g.fillStyle = '#3F4D5A'; g.font = '400 30px ' + B;
   g.fillText('Diez preguntas al azar: cinco votaciones reales', 64, 910); g.fillText('del Congreso y cinco propuestas de los partidos.', 64, 952);
-  g.fillStyle = '#0B62D6'; g.font = '800 38px ' + D; g.fillText('Haz el test en quiensuma176.pages.dev', 64, 1012);
+  g.fillStyle = '#0B62D6'; g.font = '800 38px ' + D; g.fillText('Haz el test en marcos86go.github.io/176', 64, 1012);
   g.fillStyle = '#66737F'; g.font = '600 24px ' + D; g.fillText('Orientativo. No es una recomendación de voto.', 64, 1050);
   return new Promise(function(ok){ cv.toBlob(function(b){ ok(b); }, 'image/png'); });
 }
@@ -1813,11 +1813,24 @@ function cargaPU(){
   document.head.appendChild(s);
 }
 function cargaEsc(){
-  var s = document.createElement('script'); s.src = 'data/escrutinio.js?t=' + Date.now();
-  s.onload = function(){ s.remove(); var d = PE.escrutinio; if(d && (!ESC || d.actualizado !== ESC.actualizado || d.fase !== ESC.fase)) ponEsc(d); };
-  s.onerror = function(){ s.remove(); };
+  var s = document.createElement('script'), lento = setTimeout(sinRed, 20000); s.src = 'data/escrutinio.js?t=' + Date.now();
+  s.onload = function(){ clearTimeout(lento); s.remove(); var d = PE.escrutinio; if(d && (!ESC || d.actualizado !== ESC.actualizado || d.fase !== ESC.fase)) ponEsc(d); };
+  s.onerror = function(){ clearTimeout(lento); s.remove(); sinRed(); };
   document.head.appendChild(s);
 }
+/* Dirección alternativa. En España algunos operadores bloquean direcciones de Cloudflare durante los partidos de LaLiga:
+   si la web está abierta en quiensuma176.pages.dev y deja de llegar el recuento (dos fallos seguidos, o el service
+   worker avisa de que la red no responde), se pasa sola a GitHub Pages con la misma pestaña, si esta responde. */
+var ALT_URL = 'https://marcos86go.github.io/176/', EN_CF = /\.pages\.dev$/.test(location.hostname), nSinRed = 0, saltando = false;
+function sinRed(){ if(EN_CF && ++nSinRed >= 2) irAlt(); }
+function irAlt(){
+  if(!EN_CF || saltando) return; saltando = true;
+  var hecho = false, t = setTimeout(function(){ if(!hecho){ hecho = true; saltando = false; } }, 6000);
+  fetch(ALT_URL + 'manifest.webmanifest?t=' + Date.now(), { mode: 'no-cors', cache: 'no-store' }).then(function(){
+    if(hecho) return; hecho = true; clearTimeout(t); location.replace(ALT_URL + location.search + location.hash);
+  }, function(){ if(!hecho){ hecho = true; clearTimeout(t); saltando = false; } });
+}
+if(EN_CF && navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', function(e){ if(e.data && e.data.t === '176-sin-red') irAlt(); });
 function ponEsc(d){
   ESC = d; estadoDirecto();
   if(!$('#s-directo').hidden){ var y = window.scrollY; renderDirecto(); window.scrollTo(0, y); } else done.directo = 0;
