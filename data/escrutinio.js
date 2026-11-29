@@ -1,7 +1,7 @@
 window.PE=window.PE||{};window.PE.escrutinio=
 {
  "fase": "recuento",
- "actualizado": "2026-11-30T00:21:19+01:00",
+ "actualizado": "2026-11-30T00:25:42+01:00",
  "participacion": {
   "avances": [
    {
@@ -628,8 +628,8 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "FA": 3,
     "JUNTS": 3
    },
-   "V": 3193240,
-   "p": 78.3
+   "V": 3194879,
+   "p": 78.2
   },
   "09": {
    "e": 99.6,
@@ -735,7 +735,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
    "p": 80.6
   },
   "15": {
-   "e": 99.8,
+   "e": 100.0,
    "v": {
     "PP": 41.6,
     "PSOE": 27.5,
@@ -749,7 +749,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "PSOE": 2,
     "BNG": 2
    },
-   "V": 731132,
+   "V": 732942,
    "p": 79.7
   },
   "16": {
@@ -909,7 +909,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "PP": 2,
     "PSOE": 2
    },
-   "V": 289095,
+   "V": 289259,
    "p": 79.2
   },
   "25": {
@@ -981,7 +981,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "VOX": 6,
     "FA": 5
    },
-   "V": 4136771,
+   "V": 4138307,
    "p": 83.0
   },
   "29": {
@@ -1005,7 +1005,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
    "p": 77.4
   },
   "30": {
-   "e": 99.5,
+   "e": 99.6,
    "v": {
     "PP": 40.4,
     "PSOE": 26.3,
@@ -1018,7 +1018,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "PSOE": 3,
     "VOX": 3
    },
-   "V": 868689,
+   "V": 869431,
    "p": 80.2
   },
   "31": {
@@ -1057,7 +1057,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
    "p": 78.1
   },
   "33": {
-   "e": 99.8,
+   "e": 99.9,
    "v": {
     "PP": 33.9,
     "PSOE": 32.9,
@@ -1071,7 +1071,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "PSOE": 3,
     "VOX": 1
    },
-   "V": 651001,
+   "V": 651539,
    "p": 78.9
   },
   "34": {
@@ -1091,7 +1091,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
    "p": 81.1
   },
   "35": {
-   "e": 97.1,
+   "e": 97.4,
    "v": {
     "PSOE": 28.9,
     "PP": 28.1,
@@ -1105,11 +1105,11 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "VOX": 2,
     "CC": 1
    },
-   "V": 616757,
+   "V": 618313,
    "p": 73.5
   },
   "36": {
-   "e": 99.4,
+   "e": 99.5,
    "v": {
     "PP": 39.1,
     "PSOE": 31.8,
@@ -1123,7 +1123,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "PSOE": 3,
     "BNG": 1
    },
-   "V": 611539,
+   "V": 611910,
    "p": 80.2
   },
   "37": {
@@ -1144,12 +1144,12 @@ window.PE=window.PE||{};window.PE.escrutinio=
    "p": 81.0
   },
   "38": {
-   "e": 95.6,
+   "e": 96.1,
    "v": {
     "PSOE": 30.0,
     "PP": 29.8,
-    "VOX": 19.5,
-    "CC": 10.1,
+    "VOX": 19.4,
+    "CC": 10.2,
     "SALF": 2.7,
     "PACMA": 0.6
    },
@@ -1159,7 +1159,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "VOX": 1,
     "CC": 1
    },
-   "V": 563307,
+   "V": 565922,
    "p": 74.1
   },
   "39": {
@@ -1375,17 +1375,17 @@ window.PE=window.PE||{};window.PE.escrutinio=
    "p": 80.8
   },
   "51": {
-   "e": 97.9,
+   "e": 99.0,
    "v": {
-    "PP": 44.2,
-    "PSOE": 38.1,
-    "VOX": 15.2,
+    "PP": 44.3,
+    "PSOE": 38.0,
+    "VOX": 15.1,
     "SALF": 0.7
    },
    "s": {
     "PP": 1
    },
-   "V": 44697,
+   "V": 45179,
    "p": 74.0
   },
   "52": {
@@ -3099,7 +3099,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
   "fuente": null
  },
  "senado": {
-  "escrutado": 79.9,
+  "escrutado": 82.6,
   "electos": {
    "PP": 128,
    "SDP": 70,
@@ -3120,231 +3120,231 @@ window.PE=window.PE||{};window.PE.escrutinio=
   "notaDesignados": "PP 23, PSOE 19, Vox 5, Junts 3 y uno de ERC, PNV, EH Bildu, BNG, CC, Compromís, Más Madrid y Geroa Bai (octubre de 2026); PSOE, Compromís y Más Madrid se cuentan en Senado de Progreso, y BNG, CC y Geroa Bai en Otros",
   "prov": {
    "01": {
-    "e": 99.4,
+    "e": 99.7,
     "s": {
      "SDP": 3,
      "BILDU": 1
     }
    },
    "02": {
-    "e": 91.3,
+    "e": 93.3,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "03": {
-    "e": 84.2,
+    "e": 87.1,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "04": {
-    "e": 82.3,
+    "e": 83.5,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "05": {
-    "e": 76.0,
+    "e": 78.0,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "06": {
-    "e": 86.6,
+    "e": 89.1,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "07": {
-    "e": 72.7,
+    "e": 73.4,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "08": {
-    "e": 81.8,
+    "e": 84.8,
     "s": {
      "SDP": 3,
      "ERC": 1
     }
    },
    "09": {
-    "e": 96.8,
+    "e": 97.7,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "10": {
-    "e": 79.4,
+    "e": 81.7,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "11": {
-    "e": 86.2,
+    "e": 87.1,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "12": {
-    "e": 92.7,
+    "e": 94.1,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "13": {
-    "e": 95.6,
+    "e": 96.8,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "14": {
-    "e": 81.3,
+    "e": 84.0,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "15": {
-    "e": 82.7,
+    "e": 84.5,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "16": {
-    "e": 79.3,
+    "e": 80.5,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "17": {
-    "e": 91.0,
+    "e": 92.2,
     "s": {
      "SDP": 3,
      "ERC": 1
     }
    },
    "18": {
-    "e": 70.7,
+    "e": 73.0,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "19": {
-    "e": 74.0,
+    "e": 75.3,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "20": {
-    "e": 98.9,
+    "e": 99.0,
     "s": {
      "BILDU": 3,
      "SDP": 1
     }
    },
    "21": {
-    "e": 78.8,
+    "e": 80.5,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "22": {
-    "e": 93.6,
+    "e": 94.4,
     "s": {
      "PP": 2,
      "SDP": 2
     }
    },
    "23": {
-    "e": 89.9,
+    "e": 90.5,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "24": {
-    "e": 86.5,
+    "e": 87.6,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "25": {
-    "e": 89.8,
+    "e": 90.1,
     "s": {
      "SDP": 3,
      "ERC": 1
     }
    },
    "26": {
-    "e": 95.5,
+    "e": 96.2,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "27": {
-    "e": 90.7,
+    "e": 91.0,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "28": {
-    "e": 56.1,
+    "e": 60.8,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "29": {
-    "e": 77.2,
+    "e": 78.6,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "30": {
-    "e": 83.8,
+    "e": 85.2,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "31": {
-    "e": 86.9,
+    "e": 88.0,
     "s": {
      "SDP": 2,
      "PP": 2
     }
    },
    "32": {
-    "e": 92.8,
+    "e": 93.0,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "33": {
-    "e": 88.2,
+    "e": 89.2,
     "s": {
      "SDP": 2,
      "PP": 2
@@ -3358,28 +3358,28 @@ window.PE=window.PE||{};window.PE.escrutinio=
     }
    },
    "35": {
-    "e": 63.9,
+    "e": 69.6,
     "s": {
      "PP": 4,
      "SDP": 1
     }
    },
    "36": {
-    "e": 81.8,
+    "e": 83.1,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "37": {
-    "e": 87.4,
+    "e": 89.0,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "38": {
-    "e": 50.4,
+    "e": 51.6,
     "s": {
      "PP": 3,
      "OTROS": 2,
@@ -3387,63 +3387,63 @@ window.PE=window.PE||{};window.PE.escrutinio=
     }
    },
    "39": {
-    "e": 91.3,
+    "e": 92.5,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "40": {
-    "e": 87.3,
+    "e": 89.2,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "41": {
-    "e": 85.2,
+    "e": 86.4,
     "s": {
      "PP": 2,
      "SDP": 2
     }
    },
    "42": {
-    "e": 85.8,
+    "e": 87.7,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "43": {
-    "e": 92.1,
+    "e": 92.9,
     "s": {
      "SDP": 3,
      "ERC": 1
     }
    },
    "44": {
-    "e": 98.0,
+    "e": 98.8,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "45": {
-    "e": 70.9,
+    "e": 73.2,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "46": {
-    "e": 85.4,
+    "e": 86.3,
     "s": {
      "PP": 3,
      "SDP": 1
     }
    },
    "47": {
-    "e": 93.8,
+    "e": 94.2,
     "s": {
      "PP": 3,
      "SDP": 1
@@ -3464,7 +3464,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     }
    },
    "50": {
-    "e": 93.5,
+    "e": 94.0,
     "s": {
      "PP": 2,
      "SDP": 2
@@ -3477,7 +3477,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
     }
    },
    "52": {
-    "e": 54.5,
+    "e": 58.1,
     "s": {
      "SDP": 2
     }
@@ -3488,6 +3488,6 @@ window.PE=window.PE||{};window.PE.escrutinio=
   "t": "Ministerio del Interior, escrutinio provisional (vía El Español)",
   "u": "https://www.elespanol.com/elecciones/generales/"
  },
- "fuenteHash": "e3dce2eff2de052e26a8ef6c62787647/96565d479f18c695b4a30d51344228b8"
+ "fuenteHash": "a24cee5cb7cfce96814add53b0eab751/a5dbf5b40c51d0ff3462327c3fe9e018"
 }
 ;
