@@ -1945,8 +1945,16 @@ function dPartMapa(d, f){
     var tip = PROV[c].n + '\n' + (V[c] ? 'Participación ' + X.cuando + ': ' + nf(V[c].p, 1) + ' %\nFrente a la media de España (' + nf(nac, 1) + ' %): ' + sgn(V[c].p - nac) + ' puntos' + (V[c].d != null ? '\nFrente a ' + X.ref23 + ': ' + sgn(V[c].d) + ' puntos' : '') : 'Sin dato todavía');
     var at = ' data-pc="' + c + '" style="fill:' + fill + ';fill-opacity:' + op + '" data-tip="' + esc(tip) + '" tabindex="0" role="img" aria-label="' + esc(tip.replace(/\n/g, '. ')) + '"';
     shapes += g.w < 8 ? '<circle cx="' + g.c[0] + '" cy="' + g.c[1] + '" r="7"' + at + '/>' : '<path d="' + g.d + '"' + at + '/>'; });
+  var sube23 = function(){ return codes.filter(function(c){ return V[c].d != null; }).sort(function(a, b){ return V[b].d - V[a].d; }); };
   var li = function(c){ return '<li><span>' + esc(PROV[c].n) + '</span><span class="pv"><b>' + nf(V[c].p, 1) + ' %</b>' + (V[c].d != null ? ' ' + delta(V[c].p, V[c].p - V[c].d) : '') + '</span></li>'; };
   var top = orden.slice(0, 5), bot = orden.slice(-5).reverse(), maxC = orden[0], minC = orden[orden.length - 1];
+  var plist;
+  if(sube23().length){
+    var cs = sube23(), suben = cs.slice(0, 5), bajan = cs.slice(-5).reverse(), baja = V[bajan[0]].d < 0;
+    var liC = function(c){ return '<li><span>' + esc(PROV[c].n) + '</span><span class="pv">' + delta(V[c].d, 0) + ' <small class="muted">' + nf(V[c].p, 1) + ' %</small></span></li>'; };
+    plist = '<div class="plist"><div><h3>Donde más sube frente a ' + esc(X.ref23) + '</h3><ol>' + suben.map(liC).join('') + '</ol></div><div><h3>' + (baja ? 'Donde menos sube o baja' : 'Donde menos sube') + '</h3><ol>' + bajan.map(liC).join('') + '</ol></div></div>' +
+      '<p class="small muted ui" style="margin:6px 0 0">Cambio en puntos frente a ' + esc(X.ref23) + ' y, en gris, la participación de ahora.</p>';
+  } else plist = '<div class="plist"><div><h3>Donde más se vota</h3><ol>' + top.map(li).join('') + '</ol></div><div><h3>Donde menos se vota</h3><ol>' + bot.map(li).join('') + '</ol></div></div>';
   var sube = codes.filter(function(c){ return V[c].d != null; }).sort(function(a, b){ return V[b].d - V[a].d; });
   var seg = con23 ? '<div class="seg" role="group" aria-label="Comparar con" style="margin-top:10px"><button type="button" data-pmodo="media" aria-pressed="' + (pModo === 'media') + '">Participación</button><button type="button" data-pmodo="2023" aria-pressed="' + (pModo === '2023') + '">Frente a 2023</button></div>' : '';
   var lead = 'Se vota más en ' + esc(PROV[maxC].n) + ' (' + nf(V[maxC].p, 1) + ' %) y menos en ' + esc(PROV[minC].n) + ' (' + nf(V[minC].p, 1) + ' %).' +
@@ -1958,10 +1966,10 @@ function dPartMapa(d, f){
     '<svg class="map" viewBox="' + (MAPA.vb ? MAPA.vb.join(' ') : '0 0 ' + MAPA.w + ' ' + MAPA.h) + '" role="group" aria-label="Mapa de participación por provincias"><path class="frame" d="' + MAPA.border + '"/>' + shapes + '</svg>' +
     '<div class="pgrad" aria-hidden="true"><span>' + ley[0] + '</span><i></i><span>' + ley[1] + '</span></div>' +
     '<p class="small muted ui" style="margin:4px 0 0;text-align:center">' + (pModo === 'media' ? 'Marrón más vivo y opaco: se vota más. Más oscuro y transparente: se vota menos. Media de España: ' + nf(nac, 1) + ' %.' : 'Marrón más vivo y opaco: más ha subido la participación frente a ' + X.ref23 + '. Más oscuro y transparente: menos ha subido.') + '</p>' +
-    '<div class="plist"><div><h3>Donde más se vota</h3><ol>' + top.map(li).join('') + '</ol></div><div><h3>Donde menos se vota</h3><ol>' + bot.map(li).join('') + '</ol></div></div>' +
+    plist +
     (X.avance ? '<p class="note" style="margin-top:12px">En Canarias los colegios abren y cierran una hora más tarde: a las ' + esc(X.h) + ' de la Península allí es una hora menos, por eso su participación sale más baja en los avances.</p>' : '') +
     (X.fu && X.fu.u ? '<p class="src">Fuente: <a href="' + esc(X.fu.u) + '" target="_blank" rel="noopener">' + esc(X.fu.t) + '</a></p>' : '') +
-    hint('Porcentaje del censo que ha votado en cada provincia ' + esc(X.cuando) + (X.avance ? ', según el avance del Ministerio del Interior' : ', según el recuento') + '. Con «Participación», el marrón es más vivo y opaco cuanto más se vota y más oscuro y transparente cuanto menos; con «Frente a 2023», cuanto más ha subido o bajado la participación respecto a ' + esc(X.ref23) + '. Las provincias por encima o por debajo de casi todas las demás toman el color del extremo. La cifra pequeña de las listas es la diferencia con 2023 en puntos. No incluye el voto de los españoles en el extranjero. Toca una provincia para ver sus cifras.') + '</div>';
+    hint('Porcentaje del censo que ha votado en cada provincia ' + esc(X.cuando) + (X.avance ? ', según el avance del Ministerio del Interior' : ', según el recuento') + '. Con «Participación», el marrón es más vivo y opaco cuanto más se vota y más oscuro y transparente cuanto menos; con «Frente a 2023», cuanto más ha subido o bajado la participación respecto a ' + esc(X.ref23) + '. Las provincias por encima o por debajo de casi todas las demás toman el color del extremo. Las listas muestran dónde más y menos cambia la participación frente a ' + esc(X.ref23) + ' (en puntos); cuando no hay comparación con 2023, dónde más y menos se vota. No incluye el voto de los españoles en el extranjero. Toca una provincia para ver sus cifras.') + '</div>';
 }
 function dMapa(d, f){
   var PR = d.prov || {}, codes = Object.keys(PROV).sort(function(a,b){ return PROV[a].n.localeCompare(PROV[b].n, 'es'); }), wins = {}, shapes = '', marcas = '', nChg = 0, sinDatos = 0;
