@@ -186,7 +186,11 @@ def provincia(eleccion, ine, nacional):
         votos, esc, otros = candidaturas(d.get('results') or [], CONGRESO)
         validos = sum(votos.values()) + sum(otros.values()) + int(md.get('whiteVotes') or 0)
         e = float(md.get('scruted') or 0)
+        # participación en lo escrutado de la provincia (mapa de participación): votos / censo de las mesas escrutadas
+        cs, vt = float(md.get('censusScruted') or 0), float(md.get('votes') or 0)
+        part = 100 * vt / cs if cs > 0 and vt > 0 else float(md.get('participation') or 0)
     except Exception:
+        part = 0
         m = (nacional.get('resultsMap') or {}).get(ident) or {}
         votos, esc, otros = candidaturas(m.get('results') or [], CONGRESO)
         validos = sum(votos.values()) + sum(otros.values())  # sin blancos: aproximado
@@ -194,7 +198,10 @@ def provincia(eleccion, ine, nacional):
     if e <= 0 or validos <= 0:
         return {'e': 0, 'v': {}, 's': {}}
     v = {k: r1(100 * n / validos) for k, n in sorted(votos.items(), key=lambda x: -x[1]) if 100 * n / validos >= 0.5 or k in esc}
-    return {'e': r1(e), 'v': v, 's': esc, 'V': validos}
+    r = {'e': r1(e), 'v': v, 's': esc, 'V': validos}
+    if part > 0:
+        r['p'] = r1(part)
+    return r
 
 
 def senado_circ(eleccion, ruta):

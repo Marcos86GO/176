@@ -46,7 +46,7 @@ Primera línea `window.PE=window.PE||{};window.PE.escrutinio=`, después un obje
 | `definitivo` | `true` solo cuando el escrutinio general (con el voto del extranjero) ha terminado en las 52 provincias |
 | `notaDefinitivo` | frase neutral, p. ej. si el voto del extranjero movió algún escaño |
 | `actualizado` | fecha y hora ISO del dato oficial |
-| `participacion` | `avances`: lista de `{h:"14:00", p, p23}`; `final`: `{p, p23}` (p23 = misma referencia en 2023) |
+| `participacion` | `avances`: lista de `{h:"14:00", p, p23}` y, si se consigue, `prov: {código: {p, d}}` (participación de cada provincia a esa hora y diferencia en puntos con la misma hora de 2023) con su `fuenteProv`; `final`: `{p, p23}` (p23 = misma referencia en 2023). Con `prov` aparece en «En Vivo» el mapa «¿dónde se vota más?» (29-N, petición del usuario); en el recuento el mapa usa `prov[c].p` del script (votos / censo escrutado) y solo compara con la media de España, porque la participación provincial de 2023 en la fuente mezcla la noche y el escrutinio definitivo |
 | `escrutado` | % de mesas escrutadas del Congreso |
 | `voto` | % sobre votos válidos por partido (códigos de la app) |
 | `escanos` | escaños del Congreso por partido (suma ≤ 350) |
