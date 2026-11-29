@@ -1949,7 +1949,7 @@ function dPartMapa(d, f){
   var li = function(c){ return '<li><span>' + esc(PROV[c].n) + '</span><span class="pv"><b>' + nf(V[c].p, 1) + ' %</b>' + (V[c].d != null ? ' ' + delta(V[c].p, V[c].p - V[c].d) : '') + '</span></li>'; };
   var top = orden.slice(0, 5), bot = orden.slice(-5).reverse(), maxC = orden[0], minC = orden[orden.length - 1];
   var plist;
-  if(sube23().length){
+  if(pModo === '2023' && sube23().length){ // «Frente a 2023»: dónde más cambia; «Participación»: dónde más y menos se vota
     var cs = sube23(), suben = cs.slice(0, 5), bajan = cs.slice(-5).reverse(), baja = V[bajan[0]].d < 0;
     var liC = function(c){ return '<li><span>' + esc(PROV[c].n) + '</span><span class="pv">' + delta(V[c].d, 0) + ' <small class="muted">' + nf(V[c].p, 1) + ' %</small></span></li>'; };
     plist = '<div class="plist"><div><h3>Donde más sube frente a ' + esc(X.ref23) + '</h3><ol>' + suben.map(liC).join('') + '</ol></div><div><h3>' + (baja ? 'Donde menos sube o baja' : 'Donde menos sube') + '</h3><ol>' + bajan.map(liC).join('') + '</ol></div></div>' +
@@ -1969,7 +1969,7 @@ function dPartMapa(d, f){
     plist +
     (X.avance ? '<p class="note" style="margin-top:12px">En Canarias los colegios abren y cierran una hora más tarde: a las ' + esc(X.h) + ' de la Península allí es una hora menos, por eso su participación sale más baja en los avances.</p>' : '') +
     (X.fu && X.fu.u ? '<p class="src">Fuente: <a href="' + esc(X.fu.u) + '" target="_blank" rel="noopener">' + esc(X.fu.t) + '</a></p>' : '') +
-    hint('Porcentaje del censo que ha votado en cada provincia ' + esc(X.cuando) + (X.avance ? ', según el avance del Ministerio del Interior' : ', según el recuento') + '. Con «Participación», el marrón es más vivo y opaco cuanto más se vota y más oscuro y transparente cuanto menos; con «Frente a 2023», cuanto más ha subido o bajado la participación respecto a ' + esc(X.ref23) + '. Las provincias por encima o por debajo de casi todas las demás toman el color del extremo. Las listas muestran dónde más y menos cambia la participación frente a ' + esc(X.ref23) + ' (en puntos); cuando no hay comparación con 2023, dónde más y menos se vota. No incluye el voto de los españoles en el extranjero. Toca una provincia para ver sus cifras.') + '</div>';
+    hint('Porcentaje del censo que ha votado en cada provincia ' + esc(X.cuando) + (X.avance ? ', según el avance del Ministerio del Interior' : ', según el recuento') + '. Con «Participación», el marrón es más vivo y opaco cuanto más se vota y más oscuro y transparente cuanto menos; con «Frente a 2023», cuanto más ha subido o bajado la participación respecto a ' + esc(X.ref23) + '. Las provincias por encima o por debajo de casi todas las demás toman el color del extremo. Con «Participación», las listas muestran dónde más y menos se vota (la cifra pequeña es la diferencia con 2023); con «Frente a 2023», dónde más y menos cambia la participación respecto a ' + esc(X.ref23) + ', en puntos. No incluye el voto de los españoles en el extranjero. Toca una provincia para ver sus cifras.') + '</div>';
 }
 function dMapa(d, f){
   var PR = d.prov || {}, codes = Object.keys(PROV).sort(function(a,b){ return PROV[a].n.localeCompare(PROV[b].n, 'es'); }), wins = {}, shapes = '', marcas = '', nChg = 0, sinDatos = 0;
