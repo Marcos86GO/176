@@ -222,6 +222,11 @@ window.PE=window.PE||{};window.PE.escrutinio=
      "t": "Avance de las 14:00 por provincias (Ministerio del Interior), recogido por El Plural; Bizkaia, por Última Hora",
      "u": "https://www.elplural.com/politica/espana/datos-participacion-provincias-primer-avance_805677102"
     }
+   },
+   {
+    "h": "18:00",
+    "p": 67.71,
+    "p23": 53.13
    }
   ],
   "final": null
