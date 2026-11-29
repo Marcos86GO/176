@@ -1601,19 +1601,20 @@ window.PE=window.PE||{};window.PE.sondeos=
      "PP": 32.4,
      "PSOE": 28.8,
      "VOX": 16.2,
-     "FA": 7.6,
+     "FA": 6.1,
      "ERC": 2.6,
      "ADELANTE": 2.0,
      "BILDU": 1.6,
      "JUNTS": 1.4,
      "BNG": 0.8,
-     "PODEMOS": 0.7
+     "PODEMOS": 0.7,
+     "COMPROMIS": 1.5
     },
     "e": {
      "PP": "131-136",
      "PSOE": "119-124",
      "VOX": "44-48",
-     "FA": "16-17",
+     "FA": "11-12",
      "ERC": "9-10",
      "BILDU": "7-8",
      "JUNTS": "4-5",
@@ -1621,13 +1622,14 @@ window.PE=window.PE||{};window.PE.sondeos=
      "PNV": "2-3",
      "BNG": "2",
      "CC": "1",
-     "PODEMOS": "0"
+     "PODEMOS": "0",
+     "COMPROMIS": "4"
     },
     "fu": {
      "t": "Público: «La encuesta de TVE otorga al menos 175 escaños a PP y Vox» (20:00)",
      "u": "https://www.publico.es/politica/elecciones-generales-29n-directo-3.html"
     },
-    "nota": "PP incluye UPN (2 escaños, 0,2 %); Frente Amplio incluye Compromís (4 escaños, 1,5 %) y UPCanaria (1 escaño, 0,4 %). No publica voto de PNV ni de CC."
+    "nota": "PP incluye UPN (2 escaños, 0,2 %); Frente Amplio incluye UPCanaria (1 escaño, 0,4 %). Compromís va aparte (4 escaños, 1,5 %), como en el recuento. No publica voto de PNV ni de CC."
    },
    {
     "i": "SocioMétrica",
