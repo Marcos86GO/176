@@ -221,7 +221,8 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "fuenteProv": {
      "t": "Avance de las 14:00 por provincias (Ministerio del Interior), recogido por El Plural; Bizkaia, por Última Hora",
      "u": "https://www.elplural.com/politica/espana/datos-participacion-provincias-primer-avance_805677102"
-    }
+    },
+    "actProv": "2026-11-29T14:43:00+01:00"
    },
    {
     "h": "18:00",
@@ -440,7 +441,8 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "fuenteProv": {
      "t": "Avance de las 18:00 por provincias (Ministerio del Interior), tabla de Mapa Electoral actualizada a las 18:24",
      "u": "https://mapaelectoral.es/actualidad/participacion-elecciones-generales-2026/"
-    }
+    },
+    "actProv": "2026-11-29T18:24:00+01:00"
    }
   ],
   "final": null

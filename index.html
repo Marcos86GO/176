@@ -1918,13 +1918,13 @@ function partProv(d, f){
   var pa = d.participacion || {}, PR = d.prov || {}, P23 = pa.prov23 || {}, out = {}, n = 0, c;
   if(f !== 'antes'){
     for(c in PR){ var r = PR[c]; if(r && r.e > 0 && r.p > 0){ out[c] = { p: r.p, d: P23[c] != null ? r.p - P23[c] : null }; n++; } }
-    if(n) return { v: out, n: n, nac: pa.final ? pa.final.p : null, cuando: f === 'final' ? 'con todo escrutado' : 'en lo escrutado', ref23: 'la noche de 2023', avance: false, fu: d.fuente };
+    if(n) return { v: out, n: n, nac: pa.final ? pa.final.p : null, cuando: f === 'final' ? 'con todo escrutado' : 'en lo escrutado', ref23: 'la noche de 2023', avance: false, fu: d.fuente, act: d.actualizado };
   }
   var av = (pa.avances || []).filter(function(a){ return a.prov && Object.keys(a.prov).length; }), a = av[av.length - 1];
   if(!a) return null;
   for(c in a.prov){ out[c] = { p: a.prov[c].p, d: a.prov[c].d != null ? a.prov[c].d : null }; n++; }
   var ult = (pa.avances || [])[(pa.avances || []).length - 1], otra = ult && ult.h !== a.h ? ult : null;
-  return { v: out, n: n, nac: a.p, cuando: 'a las ' + a.h, ref23: 'la misma hora en 2023', avance: true, h: a.h, fu: a.fuenteProv, nuevo: otra };
+  return { v: out, n: n, nac: a.p, cuando: 'a las ' + a.h, ref23: 'la misma hora en 2023', avance: true, h: a.h, fu: a.fuenteProv, nuevo: otra, act: a.actProv || null };
 }
 function dPartMapa(d, f){
   var X = partProv(d, f); if(!X) return '';
@@ -1962,7 +1962,9 @@ function dPartMapa(d, f){
     (X.n < 52 ? ' Hay datos de ' + X.n + ' de 52 provincias.' : '');
   var ley = pModo === 'media' ? ['Menos: ' + nf(lo, 1) + ' %', 'Más: ' + nf(hi, 1) + ' %'] : ['Menos: ' + sgn(lo) + ' p.', 'Más: ' + sgn(hi) + ' p.'];
   return '<div class="card"><div class="row between"><p class="eyebrow">Participación por provincias · ' + esc(X.cuando) + '</p>' + (f === 'final' ? '' : '<span class="live"><i></i>En vivo</span>') + '</div>' +
-    '<h2>Ha votado el ' + nf(nac, 1) + ' %' + (X.avance ? ' a las ' + esc(X.h) : '') + ': ¿dónde se vota más?</h2><p class="lead">' + lead + '</p>' +
+    '<h2>Ha votado el ' + nf(nac, 1) + ' %' + (X.avance ? ' a las ' + esc(X.h) : '') + ': ¿dónde se vota más?</h2>' +
+    (X.act ? '<p class="small muted ui" style="margin:2px 0 0">Última actualización: <b>' + hm(X.act) + (new Date(X.act).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' }) !== C.meta.eleccion ? ' del ' + fecha(new Date(X.act).toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' })).replace(/ \d{4}$/, '') : '') + '</b>' + (X.avance ? ' · avance de las ' + esc(X.h) : ' · recuento') + '</p>' : '') +
+    '<p class="lead">' + lead + '</p>' +
     (X.nuevo ? '<p class="note" style="margin-top:10px">El avance de las ' + esc(X.nuevo.h) + ' (' + nf(X.nuevo.p, 1) + ' % en toda España' + (X.nuevo.p23 != null ? ', ' + sgn(X.nuevo.p - X.nuevo.p23) + ' puntos frente a 2023' : '') + ') aún no tiene datos por provincia: el mapa y las listas siguen con los de las ' + esc(X.h) + ' y se actualizarán solos en cuanto lleguen.</p>' : '') + seg +
     '<svg class="map" viewBox="' + (MAPA.vb ? MAPA.vb.join(' ') : '0 0 ' + MAPA.w + ' ' + MAPA.h) + '" role="group" aria-label="Mapa de participación por provincias"><path class="frame" d="' + MAPA.border + '"/>' + shapes + '</svg>' +
     '<div class="pgrad" aria-hidden="true"><span>' + ley[0] + '</span><i></i><span>' + ley[1] + '</span></div>' +
