@@ -93,7 +93,7 @@ PROVINCIAS = {
 
 # Candidaturas de El Español -> códigos de la app. Lo que no está aquí se descarta salvo que saque escaños.
 CONGRESO = {
-    'PP': 'PP', 'UPN': 'PP', 'PSOE': 'PSOE', 'VOX': 'VOX', 'FA': 'FA', 'SUMAR': 'FA', 'PODEMOS': 'PODEMOS',
+    'PP': 'PP', 'UPN': 'UPN', 'PSOE': 'PSOE', 'VOX': 'VOX', 'FA': 'FA', 'SUMAR': 'FA', 'PODEMOS': 'PODEMOS',
     'ERC': 'ERC', 'JUNTS': 'JUNTS', 'BILDU': 'BILDU', 'PNV': 'PNV', 'BNG': 'BNG', 'CC': 'CC', 'CCa': 'CC',
     'ADELANTE': 'ADELANTE', 'SALF': 'SALF', 'COMPROMIS': 'COMPROMIS', 'PACMA': 'PACMA', 'TE': 'TE',
     'CUP': 'CUP', 'NC': 'NC', 'UPL': 'UPL',

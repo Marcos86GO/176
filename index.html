@@ -1920,19 +1920,19 @@ function dCongreso(d, f){
     .sort(function(x, y){ return (E[y]||0) - (E[x]||0) || (V[y]||0) - (V[x]||0); });
   // «Antes» solo con todos los escaños asignados (si no, parecen caídas lo que son provincias sin contar).
   // Compromís va aparte en el recuento: entonces Frente Amplio se compara solo con Sumar.
-  var ant = !C0.pend, sepC = V.COMPROMIS != null || E.COMPROMIS != null;
-  var base = function(id){ var h = C.congreso.esc; return sepC && id === 'FA' ? h.SUMAR : sepC && id === 'COMPROMIS' ? (h.COMPROMIS || 0) : hoyEsc(id); };
+  var ant = !C0.pend, sepC = V.COMPROMIS != null || E.COMPROMIS != null, sepU = V.UPN != null || E.UPN != null;
+  var base = function(id){ var h = C.congreso.esc; return sepC && id === 'FA' ? h.SUMAR : sepC && id === 'COMPROMIS' ? (h.COMPROMIS || 0) : sepU && id === 'PP' ? h.PP : sepU && id === 'UPN' ? (h.UPN || 0) : hoyEsc(id); };
   var tb = '<div class="tscroll"><table class="ptable"><thead><tr><th>Fuerza</th><th>Voto</th><th>Escaños</th>' + (ant ? '<th>Antes</th>' : '') + '</tr></thead><tbody>' +
     rows.map(function(id){ var n = E[id] || 0, h0 = base(id), dd = h0 == null ? null : n - h0;
       return '<tr class="click" data-partido="' + id + '" tabindex="0"><td><span class="pn">' + dot(id) + '<span>' + esc(P(id).c) + '</span></span></td><td class="muted">' + (V[id] != null ? nf(V[id], 1) + ' %' : '—') + '</td><td class="n num">' + n + '</td>' + (ant ? '<td class="delta ' + (dd == null ? 'eq' : dd > 0 ? 'up' : dd < 0 ? 'down' : 'eq') + '">' + (dd == null ? 'nuevo' : dd > 0 ? '▲ +' + dd : dd < 0 ? '▼ −' + (-dd) : '=') + '</td>' : '') + '</tr>'; }).join('') + '</tbody></table></div>';
   return '<div class="card"><div class="row between"><div><p class="eyebrow">Congreso · ' + (fin ? 'resultado' : 'con el ' + nf(d.escrutado, 1) + ' % escrutado') + '</p><h2>' + (fin ? 'Así queda el Congreso' : 'Así va el Congreso') + '</h2></div>' + segCam(d) + '</div><p class="lead">' + esc(frase) + '</p>' +
     hemi(H, '176', 'mayoría absoluta') + tb +
-    hint('Cada punto es un escaño, repartido con los votos contados hasta ahora en cada provincia. Los de una provincia solo se suman cuando lleva al menos el ' + MIN_PROV + ' % escrutado, porque al principio llegan sobre todo las mesas pequeñas' + (H.PEND ? '; los grises son de provincias que aún no llegan' : '') + '. «Voto» es el porcentaje sobre los votos válidos de toda España. «Antes» compara con el Congreso que se disolvió (el PP incluye a UPN; Frente Amplio, con Sumar y, si Compromís no se presenta aparte, con Compromís); sale cuando todas las provincias tienen sus escaños asignados. Toca un partido para ver su ficha. Pulsa «Senado» para ver la otra cámara.') +
+    hint('Cada punto es un escaño, repartido con los votos contados hasta ahora en cada provincia. Los de una provincia solo se suman cuando lleva al menos el ' + MIN_PROV + ' % escrutado, porque al principio llegan sobre todo las mesas pequeñas' + (H.PEND ? '; los grises son de provincias que aún no llegan' : '') + '. «Voto» es el porcentaje sobre los votos válidos de toda España. UPN y Compromís van aparte, como en el recuento oficial. «Antes» compara con el Congreso que se disolvió, cada partido con sus escaños (Frente Amplio con los de Sumar); sale cuando todas las provincias tienen sus escaños asignados. Toca un partido para ver su ficha. Pulsa «Senado» para ver la otra cámara.') +
     '<p class="src">Fuente: ' + link(d.fuente || { t:'Ministerio del Interior, resultados provisionales', u:'https://www.infoelectoral.interior.gob.es/' }) + '.</p></div>';
 }
 function dPactos(d, f){
   var C0 = escCont(d), E = C0.E, fin = f === 'final';
-  var combos = [['PP + Vox', 'PP,VOX'], ['Bloque de la investidura de 2023', 'PSOE,FA,ERC,JUNTS,BILDU,PNV,BNG,CC'], ['Izquierda y nacionalistas sin Junts', 'PSOE,FA,PODEMOS,ADELANTE,ERC,BILDU,PNV,BNG,CC'], ['PP + PSOE', 'PP,PSOE']];
+  var combos = [['PP + Vox', 'PP,UPN,VOX'], ['Bloque de la investidura de 2023', 'PSOE,FA,COMPROMIS,ERC,JUNTS,BILDU,PNV,BNG,CC'], ['Izquierda y nacionalistas sin Junts', 'PSOE,FA,COMPROMIS,PODEMOS,ADELANTE,ERC,BILDU,PNV,BNG,CC'], ['PP + PSOE', 'PP,UPN,PSOE']];
   return '<div class="card"><p class="eyebrow">Mayorías</p><h2>¿Quién suma 176?</h2><p class="lead">' + (fin ? 'Con el resultado de la noche.' : 'Con el recuento de ahora mismo; cambia con cada actualización.' + (C0.pend ? ' Aún quedan ' + pendTxt(C0) + '.' : '')) + '</p><div class="combos">' +
     combos.map(function(c){ var ids = c[1].split(','), t = sum(E, ids), ok = t >= 176;
       return '<div class="combo"><div><b class="ui">' + esc(c[0]) + '</b><div class="dots">' + ids.filter(function(x){ return E[x]; }).map(function(x){ return '<span>' + dot(x) + esc(P(x).c) + ' ' + E[x] + '</span>'; }).join('') + '</div></div>' +
@@ -2015,7 +2015,7 @@ function dMapa(d, f){
     var sh = (g.w < 8 ? '<circle cx="' + g.c[0] + '" cy="' + g.c[1] + '" r="7"' + attrs + '/>' : '<path d="' + g.d + '"' + attrs + '/>');
     if(ch.length) marcas += sh; else shapes += sh; });
   var legend = '<div class="legend">' + bySeats(wins).map(function(k){ return '<span>' + dot(k) + esc(P(k).c) + ' gana en ' + wins[k] + '</span>'; }).join('') + (sinDatos ? '<span><i class="dot" style="background:var(--line2)"></i>Sin datos aún: ' + sinDatos + '</span>' : '') + (nChg ? '<span><i class="chgsw"></i>Cambian escaños: ' + nChg + '</span>' : '') + '</div>';
-  var p = PROV[dSel], r = PR[dSel], s23 = s23De(dSel), k;
+  var p = PROV[dSel], r = PR[dSel], s23 = s23De(dSel, !!(r && r.v && r.v.UPN != null)), k;
   var det = '<h3 style="margin-top:12px">' + esc(p.n) + '</h3><p class="muted small ui" style="margin:2px 0 0">' + p.e26 + ' escaños · ' + (r && r.e > 0 ? nf(r.e, 1) + ' % escrutado' : 'aún sin votos contados') + '</p>';
   var conEsc = r && (r.e >= MIN_PROV || escFase(d) === 'final');
   if(r && r.e > 0 && !conEsc) det += '<p class="note" style="margin-top:8px">Sus escaños se asignan cuando llegue al ' + MIN_PROV + ' % escrutado.</p>';
@@ -2030,13 +2030,15 @@ function dMapa(d, f){
 }
 /* Provincias con cambio de escaños frente al Congreso actual, que salió de las generales de 2023
    (Frente Amplio se compara con Sumar y el PP incluye a UPN). En el mapa salen con borde oscuro y en relieve. */
-function s23De(c){ var p = PROV[c], o = {}, k; for(k in p.s){ var j = k === 'SUMAR' ? 'FA' : k === 'UPN' ? 'PP' : k; o[j] = (o[j] || 0) + p.s[k]; } return o; }
-function cambiosProv(c, sn){ var a = s23De(c), ks = {}, out = [], k; for(k in a) ks[k] = 1; for(k in sn) ks[k] = 1;
+function s23De(c, upnAparte){ var p = PROV[c], o = {}, k; for(k in p.s){ var j = k === 'SUMAR' ? 'FA' : k === 'UPN' && !upnAparte ? 'PP' : k; o[j] = (o[j] || 0) + p.s[k]; } return o; }
+function cambiosProv(c, sn){ var a = s23De(c, !!(sn && sn.UPN != null)), ks = {}, out = [], k; for(k in a) ks[k] = 1; for(k in sn) ks[k] = 1;
   for(k in ks){ var d = (sn[k] || 0) - (a[k] || 0); if(d) out.push([k, d]); }
   return out.sort(function(x, y){ return y[1] - x[1] || C.orden.indexOf(x[0]) - C.orden.indexOf(y[0]); }); }
 function txtCambios(ch){ return ch.map(function(x){ return P(x[0]).c + ' ' + (x[1] > 0 ? '+' : '−') + Math.abs(x[1]); }).join(', '); }
 var CHG_HINT = ' Las provincias con borde oscuro y en relieve son las que cambian el reparto de escaños respecto al Congreso actual, que salió de las generales de 2023 (Frente Amplio se compara con Sumar y el PP incluye a UPN); el detalle de cada una dice quién gana y quién pierde. Madrid y Cádiz cambian en todo caso, porque Madrid elige un diputado más y Cádiz uno menos.';
 /* Desvío frente a la última media de sondeos */
+// Las encuestas dan el PP con UPN: para comparar, UPN se suma al PP (en el recuento va aparte, como el oficial)
+function conUPN(o){ if(!o || o.UPN == null) return o; var r = {}, k; for(k in o) r[k] = o[k]; r.PP = (r.PP || 0) + r.UPN; delete r.UPN; return r; }
 function desvio(voto, M){ M = M || S.media.voto; var ks = Object.keys(M).filter(function(k){ return M[k] >= 3; }), t = 0; ks.forEach(function(k){ t += Math.abs((voto[k] || 0) - M[k]); }); return t / ks.length; }
 /* Lo esperado según lo escrutado: durante el recuento, la referencia (sondeos o pie de urna) se corrige según qué
    provincias se han contado ya y cuánto de cada una, con el reparto por provincias de la estimación (EST, sacada de
@@ -2065,7 +2067,7 @@ function segRef(){
 function dSondeos(d, f){
   if(!S.media) return '<div class="card"><p class="eyebrow">Frente a la última media de sondeos</p><h2>¿Cuánto se separa del pronóstico?</h2><p class="lead">La comparación con la última media de sondeos aparece en unos minutos.</p></div>';
   var pu = segRef() && dRef === 'pu', seg = segRef();
-  var C0 = escCont(d), V = d.voto || {}, E = C0.E, M0 = pu ? PU.voto : S.media.voto, ME = pu ? PU.escanos : S.media.escanos, fin = f === 'final';
+  var C0 = escCont(d), V = conUPN(d.voto || {}), E = conUPN(C0.E), M0 = pu ? PU.voto : S.media.voto, ME = pu ? PU.escanos : S.media.escanos, fin = f === 'final';
   var pe = peDe(d), aj = !fin && !!compos(pe), M = esperado(M0, pe, fin);
   // Escaños mientras quedan provincias por asignar: lo previsto solo en las ya asignadas (con el pie de urna no hay reparto por provincias)
   var PRd = d.prov || {}, MEp = null;
@@ -2096,7 +2098,7 @@ function desvioLinea(d, M){
   var H = (d.historia || []).filter(function(h){ return h.voto && h.e > 0; });
   if(!H.length || H[H.length-1].e !== d.escrutado) H = H.concat([{ h: d.actualizado ? hm(d.actualizado) : '', e: d.escrutado, voto: d.voto, pe: peDe(d) }]);
   if(H.length < 2) return '';
-  var W = 360, Ht = 130, L = 30, R = 14, T = 12, B = 24, ys = H.map(function(h){ return desvio(h.voto, esperado(M, h.pe, h.e >= 100)); }), mx = Math.max(2, Math.ceil(Math.max.apply(null, ys)));
+  var W = 360, Ht = 130, L = 30, R = 14, T = 12, B = 24, ys = H.map(function(h){ return desvio(conUPN(h.voto), esperado(M, h.pe, h.e >= 100)); }), mx = Math.max(2, Math.ceil(Math.max.apply(null, ys)));
   var x = function(e){ return L + (W - L - R) * e / 100; }, y = function(v){ return T + (Ht - T - B) * (1 - v / mx); }, g = '', i;
   for(i = 0; i <= mx; i++) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(i).toFixed(1) + '" y2="' + y(i).toFixed(1) + '" stroke="var(--line2)"/><text x="' + (L - 6) + '" y="' + (y(i) + 3.5).toFixed(1) + '" text-anchor="end">' + i + '</text>';
   [0, 50, 100].forEach(function(e){ g += '<text x="' + x(e).toFixed(1) + '" y="' + (Ht - 6) + '" text-anchor="' + (e === 0 ? 'start' : e === 100 ? 'end' : 'middle') + '">' + e + ' %' + (e === 100 ? ' escrutado' : '') + '</text>'; });
