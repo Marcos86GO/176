@@ -1942,6 +1942,22 @@ function txtCambios(ch){ return ch.map(function(x){ return P(x[0]).c + ' ' + (x[
 var CHG_HINT = ' Las provincias con borde oscuro y en relieve son las que cambian el reparto de escaños respecto al Congreso actual, que salió de las generales de 2023 (Frente Amplio se compara con Sumar y el PP incluye a UPN); el detalle de cada una dice quién gana y quién pierde. Madrid y Cádiz cambian en todo caso, porque Madrid elige un diputado más y Cádiz uno menos.';
 /* Desvío frente a la última media de sondeos */
 function desvio(voto, M){ M = M || S.media.voto; var ks = Object.keys(M).filter(function(k){ return M[k] >= 3; }), t = 0; ks.forEach(function(k){ t += Math.abs((voto[k] || 0) - M[k]); }); return t / ks.length; }
+/* Lo esperado según lo escrutado: durante el recuento, la referencia (sondeos o pie de urna) se corrige según qué
+   provincias se han contado ya y cuánto de cada una, con el reparto por provincias de la estimación (EST, sacada de
+   la última media de sondeos). Si van más adelantadas las provincias donde un partido es fuerte, eso no cuenta como
+   sorpresa. Con todo escrutado la corrección es cero y la referencia queda tal cual. */
+var EST_REF = null;
+function compos(pe){
+  if(!EST || !pe) return null;
+  var codes = Object.keys(PROV), sw = 0, sv = 0, a = {}, r = {}, k;
+  if(!EST_REF){ EST_REF = {}; codes.forEach(function(c){ var v = EST.prov[c] && EST.prov[c].v; if(!v) return; sv += PROV[c].V; for(k in v) EST_REF[k] = (EST_REF[k] || 0) + PROV[c].V * v[k]; }); for(k in EST_REF) EST_REF[k] /= sv; }
+  codes.forEach(function(c){ var e = +pe[c] || 0, v = EST.prov[c] && EST.prov[c].v; if(e <= 0 || !v) return; var w = PROV[c].V * Math.min(e, 100) / 100; sw += w; for(k in v) a[k] = (a[k] || 0) + w * v[k]; });
+  if(sw <= 0) return null;
+  for(k in EST_REF) r[k] = (a[k] || 0) / sw - EST_REF[k];
+  return r;
+}
+function peDe(d){ var PR = d && d.prov, pe = {}, n = 0, c; if(!PR) return null; for(c in PR) if(PR[c] && PR[c].e != null){ pe[c] = PR[c].e; n++; } return n ? pe : null; }
+function esperado(M, pe, fin){ var r = {}, k, cp = fin ? null : compos(pe); for(k in M) r[k] = cp && cp[k] != null ? Math.max(0, M[k] + cp[k]) : M[k]; return r; }
 function sgn(x, d){ return (x > 0 ? '+' : x < 0 ? '−' : '') + nf(Math.abs(x), d == null ? 1 : d); }
 /* Comparación: con la última media de sondeos antes de la veda o con las encuestas a pie de urna (si ya están) */
 var dRef = 'media';
@@ -1953,7 +1969,11 @@ function segRef(){
 function dSondeos(d, f){
   if(!S.media) return '<div class="card"><p class="eyebrow">Frente a la última media de sondeos</p><h2>¿Cuánto se separa del pronóstico?</h2><p class="lead">La comparación con la última media de sondeos aparece en unos minutos.</p></div>';
   var pu = segRef() && dRef === 'pu', seg = segRef();
-  var C0 = escCont(d), V = d.voto || {}, E = C0.E, M = pu ? PU.voto : S.media.voto, ME = pu ? PU.escanos : S.media.escanos, fin = f === 'final';
+  var C0 = escCont(d), V = d.voto || {}, E = C0.E, M0 = pu ? PU.voto : S.media.voto, ME = pu ? PU.escanos : S.media.escanos, fin = f === 'final';
+  var pe = peDe(d), aj = !fin && !!compos(pe), M = esperado(M0, pe, fin);
+  // Escaños mientras quedan provincias por asignar: lo previsto solo en las ya asignadas (con el pie de urna no hay reparto por provincias)
+  var PRd = d.prov || {}, MEp = null;
+  if(C0.pend && !pu && EST && Object.keys(PRd).length){ MEp = {}; Object.keys(PROV).forEach(function(c){ var r = PRd[c], s = EST.prov[c] && EST.prov[c].s; if(r && r.e >= MIN_PROV && r.s && s) for(var k in s) MEp[k] = (MEp[k] || 0) + s[k]; }); }
   var refTxt = pu ? 'las encuestas a pie de urna' : 'la última media de sondeos', ref2 = pu ? 'las encuestas' : 'los sondeos';
   var ids = Object.keys(M).sort(function(a, b){ return M[b] - M[a]; });
   var dv = {}; ids.forEach(function(k){ dv[k] = (V[k] || 0) - M[k]; });
@@ -1961,26 +1981,26 @@ function dSondeos(d, f){
   var mov = 0, all = ME ? Object.keys(E).concat(Object.keys(ME)).filter(function(x, i, s){ return s.indexOf(x) === i; }) : [];
   all.forEach(function(k){ mov += Math.max(0, (E[k] || 0) - (ME[k] || 0)); });
   var err = desvio(V, M), pv = (E.PP || 0) + (E.VOX || 0), pvM = ME ? (ME.PP || 0) + (ME.VOX || 0) : null;
-  var otra = pu ? (S.media ? ' (la última media de sondeos, a ' + nf(desvio(V, S.media.voto), 1) + ')' : '') : (PU ? ' (las encuestas a pie de urna, a ' + nf(desvio(V, PU.voto), 1) + ')' : '');
+  var otra = pu ? (S.media ? ' (la última media de sondeos, a ' + nf(desvio(V, esperado(S.media.voto, pe, fin)), 1) + ')' : '') : (PU ? ' (las encuestas a pie de urna, a ' + nf(desvio(V, esperado(PU.voto, pe, fin)), 1) + ')' : '');
   var mx = 3; ids.forEach(function(k){ mx = Math.max(mx, Math.abs(dv[k])); });
-  var bars = ids.map(function(k){ var x = dv[k], w = (50 * Math.abs(x) / mx).toFixed(1), de = ME ? (E[k] || 0) - (ME[k] || 0) : null;
-    return '<div class="dv" data-tip="' + esc(P(k).c + '\n' + (pu ? 'Pie de urna' : 'Sondeos') + ': ' + nf(M[k], 1) + ' %' + (ME ? ' · ' + (ME[k] || 0) + ' esc.' : '') + '\nAhora: ' + nf(V[k] || 0, 1) + ' % · ' + (E[k] || 0) + ' esc.') + '"><span class="pn">' + dot(k) + esc(P(k).c.replace('Frente Amplio', 'F. Amplio')) + '</span>' +
+  var bars = ids.map(function(k){ var x = dv[k], w = (50 * Math.abs(x) / mx).toFixed(1), de = !ME ? null : !C0.pend ? (E[k] || 0) - (ME[k] || 0) : MEp ? (E[k] || 0) - (MEp[k] || 0) : null;
+    return '<div class="dv" data-tip="' + esc(P(k).c + '\n' + (pu ? 'Pie de urna' : 'Sondeos') + ': ' + nf(M0[k], 1) + ' %' + (ME ? ' · ' + (ME[k] || 0) + ' esc.' : '') + (aj ? '\nEsperado con lo escrutado: ' + nf(M[k], 1) + ' %' + (MEp ? ' · ' + (MEp[k] || 0) + ' esc. en las provincias ya asignadas' : '') : '') + '\nAhora: ' + nf(V[k] || 0, 1) + ' % · ' + (E[k] || 0) + ' esc.') + '"><span class="pn">' + dot(k) + esc(P(k).c.replace('Frente Amplio', 'F. Amplio')) + '</span>' +
       '<span class="tr"><i style="' + (x >= 0 ? 'left' : 'right') + ':50%;width:' + w + '%;background:' + col(k) + '"></i></span>' +
       '<span class="v"><b>' + sgn(x) + '</b> <small class="muted">' + (de == null ? '' : de ? sgn(de, 0) + ' esc.' : '= esc.') + '</small></span></div>'; }).join('');
   return '<div class="card"><p class="eyebrow">' + (pu ? 'Frente a las encuestas a pie de urna · ' + esc(PU.hora) : 'Frente a la última media de sondeos · ' + fecha(MP ? MP.hasta : S.actualizado)) + '</p><h2>' + (fin ? '¿Cuánto han acertado ' + ref2 + '?' : '¿Cuánto se separa del pronóstico?') + '</h2>' + seg +
-    '<p class="lead">' + (fin ? 'Al final, los grandes partidos quedaron de media a ' : 'Con el ' + nf(d.escrutado, 1) + ' % escrutado, los grandes partidos están de media a ') + nf(err, 1) + ' puntos de lo que daban ' + refTxt + otra + '.' + (!ME ? '' : C0.pend ? ' Los escaños aún no se pueden comparar del todo: quedan ' + pendTxt(C0) + '.' : ' PP y Vox ' + (fin ? 'suman ' : 'sumarían ') + pv + ' escaños, ' + (pv === pvM ? 'los mismos que en ' + refTxt : Math.abs(pv - pvM) + (pv > pvM ? ' más' : ' menos') + ' que en ' + refTxt + ' (' + pvM + ')') + '.') + '</p>' +
+    '<p class="lead">' + (fin ? 'Al final, los grandes partidos quedaron de media a ' : 'Con el ' + nf(d.escrutado, 1) + ' % escrutado, los grandes partidos están de media a ') + nf(err, 1) + ' puntos de lo que daban ' + refTxt + (aj ? ' para lo que ya se ha contado' : '') + otra + '.' + (!ME ? '' : C0.pend ? ' Los escaños aún no se pueden comparar del todo: quedan ' + pendTxt(C0) + '.' : ' PP y Vox ' + (fin ? 'suman ' : 'sumarían ') + pv + ' escaños, ' + (pv === pvM ? 'los mismos que en ' + refTxt : Math.abs(pv - pvM) + (pv > pvM ? ' más' : ' menos') + ' que en ' + refTxt + ' (' + pvM + ')') + '.') + '</p>' +
     '<div class="kpis"><div class="kpi"><span>Desvío medio</span><b class="num">' + nf(err, 1) + '</b><small>puntos en los grandes</small></div>' +
     (!ME ? '<div class="kpi"><span>Escaños</span><b class="num">—</b><small>sin estimación</small></div>' : C0.pend ? '<div class="kpi"><span>Escaños</span><b class="num">' + C0.pend + '</b><small>por asignar</small></div>' : '<div class="kpi"><span>Escaños</span><b class="num">' + mov + '</b><small>en otras manos</small></div>') +
     '<div class="kpi"><span>Mayor sorpresa</span><b class="num ' + (dv[top] > 0 ? 'up' : 'down') + '">' + sgn(dv[top]) + '</b><small>' + esc(P(top).c) + '</small></div></div>' +
-    '<div class="dvs"><div class="dvh"><span></span><span><i>Menos de lo previsto</i><i>Más</i></span><span></span></div>' + bars + '</div>' + desvioLinea(d, M) +
+    '<div class="dvs"><div class="dvh"><span></span><span><i>Menos de lo previsto</i><i>Más</i></span><span></span></div>' + bars + '</div>' + desvioLinea(d, M0) +
     (!fin && d.escrutado < 50 ? '<p class="note" style="margin-top:12px">Ojo: al principio del recuento llega antes el voto de los municipios pequeños, así que el desvío todavía se moverá. Es más fiable a partir de la mitad del escrutinio.</p>' : '') +
-    hint('Cada barra es la diferencia, en puntos, entre el porcentaje de voto de un partido ahora y el que le daba' + (pu ? 'n las encuestas a pie de urna publicadas a las ' + esc(PU.hora) + ' (su media simple: cada encuesta pesa igual)' : ' la última media de sondeos antes de la veda') + '. A la derecha, más de lo previsto; a la izquierda, menos. «Desvío medio» es la media de esas diferencias, sin signo, entre los partidos a los que se daba más del 3 % (' + Object.keys(M).filter(function(k){ return M[k] >= 3; }).map(function(k){ return P(k).c; }).join(', ') + '). «Escaños en otras manos» cuenta cuántos escaños tiene ahora un partido distinto del que se pronosticaba. Con «Sondeos antes de la veda» y «Pie de urna» cambias la referencia. Toca una barra para ver las cifras.') + '</div>';
+    hint('Cada barra es la diferencia, en puntos, entre el porcentaje de voto de un partido ahora y el que le daba' + (pu ? 'n las encuestas a pie de urna publicadas a las ' + esc(PU.hora) + ' (su media simple: cada encuesta pesa igual)' : ' la última media de sondeos antes de la veda') + '. A la derecha, más de lo previsto; a la izquierda, menos. «Desvío medio» es la media de esas diferencias, sin signo, entre los partidos a los que se daba más del 3 % (' + Object.keys(M).filter(function(k){ return M[k] >= 3; }).map(function(k){ return P(k).c; }).join(', ') + '). «Escaños en otras manos» cuenta cuántos escaños tiene ahora un partido distinto del que se pronosticaba. Con «Sondeos antes de la veda» y «Pie de urna» cambias la referencia. Mientras dura el recuento, lo previsto se ajusta a lo escrutado: a cada provincia se le da lo que le correspondía según la estimación por provincias y se pondera por lo que ya se ha contado allí, para que no cuente como sorpresa que vayan más adelantadas las provincias donde un partido es fuerte. Con todo escrutado, la referencia es la nacional tal cual. Mientras quedan provincias por asignar, la diferencia de escaños de cada partido se calcula solo en las ya asignadas' + (pu ? ' (con el pie de urna, que no da reparto por provincias, aparece cuando estén todas)' : '') + '. Toca una barra para ver las cifras.') + '</div>';
 }
 function desvioLinea(d, M){
   var H = (d.historia || []).filter(function(h){ return h.voto && h.e > 0; });
-  if(!H.length || H[H.length-1].e !== d.escrutado) H = H.concat([{ h: d.actualizado ? hm(d.actualizado) : '', e: d.escrutado, voto: d.voto }]);
+  if(!H.length || H[H.length-1].e !== d.escrutado) H = H.concat([{ h: d.actualizado ? hm(d.actualizado) : '', e: d.escrutado, voto: d.voto, pe: peDe(d) }]);
   if(H.length < 2) return '';
-  var W = 360, Ht = 130, L = 30, R = 14, T = 12, B = 24, ys = H.map(function(h){ return desvio(h.voto, M); }), mx = Math.max(2, Math.ceil(Math.max.apply(null, ys)));
+  var W = 360, Ht = 130, L = 30, R = 14, T = 12, B = 24, ys = H.map(function(h){ return desvio(h.voto, esperado(M, h.pe, h.e >= 100)); }), mx = Math.max(2, Math.ceil(Math.max.apply(null, ys)));
   var x = function(e){ return L + (W - L - R) * e / 100; }, y = function(v){ return T + (Ht - T - B) * (1 - v / mx); }, g = '', i;
   for(i = 0; i <= mx; i++) g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(i).toFixed(1) + '" y2="' + y(i).toFixed(1) + '" stroke="var(--line2)"/><text x="' + (L - 6) + '" y="' + (y(i) + 3.5).toFixed(1) + '" text-anchor="end">' + i + '</text>';
   [0, 50, 100].forEach(function(e){ g += '<text x="' + x(e).toFixed(1) + '" y="' + (Ht - 6) + '" text-anchor="' + (e === 0 ? 'start' : e === 100 ? 'end' : 'middle') + '">' + e + ' %' + (e === 100 ? ' escrutado' : '') + '</text>'; });

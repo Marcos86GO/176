@@ -315,7 +315,9 @@ def main():
     if actual.get('fase') in ('recuento', 'final') and actual.get('voto') and actual.get('escrutado') != r1(escrutado):
         h = actual.get('actualizado') or ''
         hora = h[11:16] if len(h) >= 16 else ''
-        nuevo['historia'] = (actual.get('historia') or []) + [{'h': hora, 'e': actual.get('escrutado'), 'voto': actual.get('voto')}]
+        # pe: escrutado de cada provincia, para que la web ajuste lo esperado a lo contado en cada punto de la gráfica
+        pe = {c: r.get('e') for c, r in (actual.get('prov') or {}).items() if isinstance(r, dict) and r.get('e') is not None}
+        nuevo['historia'] = (actual.get('historia') or []) + [{'h': hora, 'e': actual.get('escrutado'), 'voto': actual.get('voto'), 'pe': pe}]
     nuevo['fase'] = 'final' if escrutado >= 100 else 'recuento'
     nuevo['actualizado'] = ahora.isoformat()
     nuevo['escrutado'] = r1(escrutado) if escrutado < 100 else 100
