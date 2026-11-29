@@ -225,7 +225,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
    },
    {
     "h": "18:00",
-    "p": 67.71,
+    "p": 68.14,
     "p23": 53.13
    }
   ],
