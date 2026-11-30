@@ -3369,10 +3369,11 @@ window.PE=window.PE||{};window.PE.escrutinio=
  "definitivo": false,
  "modos": {
   "presencial": {
-   "votos": null
+   "votos": 27581815
   },
   "correo": {
-   "votos": null
+   "votos": 1012033,
+   "nota": "Votos por correo admitidos por Correos (1.099.687 solicitudes admitidas)"
   },
   "extranjero": {
    "contado": false,
@@ -3400,7 +3401,10 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "PACMA": 0.3
    }
   },
-  "fuente": null
+  "fuente": {
+   "t": "Correos (votos por correo admitidos) y Ministerio del Interior vía El Español (votos emitidos)",
+   "u": "https://elfolio.es/voto-por-correo-elecciones-29n-2026/"
+  }
  },
  "senado": {
   "escrutado": 99.4,
