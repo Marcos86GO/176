@@ -469,6 +469,33 @@ window.PE=window.PE||{};window.PE.escrutinio=
   "PODEMOS": 0.3,
   "PACMA": 0.3
  },
+ "votos": {
+  "partidos": {
+   "PP": 9203551,
+   "PSOE": 8168941,
+   "VOX": 4555225,
+   "FA": 1434767,
+   "ERC": 849520,
+   "ADELANTE": 541427,
+   "BILDU": 514281,
+   "SALF": 462618,
+   "JUNTS": 428895,
+   "COMPROMIS": 395727,
+   "BNG": 287072,
+   "PNV": 257067,
+   "CC": 129066,
+   "UPN": 118540,
+   "PODEMOS": 91891,
+   "PACMA": 83764,
+   "TE": 6865
+  },
+  "otros": 402090,
+  "blanco": 359232,
+  "nulos": 303309,
+  "validos": 28290539,
+  "votantes": 28593848,
+  "censo": 35958965
+ },
  "escanos": {
   "PP": 132,
   "PSOE": 116,

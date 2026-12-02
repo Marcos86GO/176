@@ -34,7 +34,7 @@ nav.toc ol{margin:0;padding-left:20px}
 <header><a href="./">176</a></header>
 <main>
 <h1>Metodología</h1>
-<p class="muted">Última actualización: 25 de noviembre de 2026. Este texto describe lo que hace el código publicado; si algo no coincide, manda el código y se corrige este texto.</p>
+<p class="muted">Última actualización: 2 de diciembre de 2026. Este texto describe lo que hace el código publicado; si algo no coincide, manda el código y se corrige este texto.</p>
 
 <p>Esta página explica, con las mismas reglas para todos los partidos, de dónde sale cada cifra de 176 y qué decisiones se han tomado. Para el detalle, el código y los datos están en el <a href="https://github.com/Marcos86GO/176" rel="noopener">repositorio público</a>.</p>
 
@@ -96,6 +96,7 @@ nav.toc ol{margin:0;padding-left:20px}
 
 <h2 id="transferencias">6. De dónde viene el voto</h2>
 <p>El diagrama de flujos sale de las encuestas que publican cómo votaría hoy cada electorado de 2023. Cada fila se promedia con los mismos pesos que la media, y la tabla se ajusta (ajuste proporcional iterativo) para que los totales coincidan con el resultado de 2023 y con la media de hoy.</p>
+<p>Tras el 29-N, la pestaña Resultados tiene otro diagrama, «Cómo se ha movido el voto», con el mismo cálculo pero con los resultados reales del 23-J y del 29-N en los dos extremos. Es una estimación: el voto es secreto, y las cintas salen de las encuestas preelectorales con recuerdo de voto, ajustadas para que sus totales cuadren con los dos resultados. Allí PP incluye a UPN y Frente Amplio a Compromís, como en esas encuestas; «Otros» incluye el voto en blanco y «No votó», la abstención y el voto nulo. Mientras el 29-N no incluya el voto del extranjero, el 23-J se toma con la participación sin ese voto (70,4 %), la misma base.</p>
 
 <h2 id="veda">7. Veda electoral</h2>
 <p>El <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1985-11672#a69" rel="noopener">artículo 69.7 de la LOREG</a> prohíbe publicar sondeos los cinco días anteriores a la votación. 176 no publica sondeos nuevos desde el 24 de noviembre a las 0:00 hasta el cierre de los colegios el 29 a las 20:00 (hora peninsular). Lo que ya estaba publicado se queda congelado con un aviso. La web usa la hora del dispositivo y la del servidor, y se recarga sola al empezar y al acabar la veda. Tampoco se publican ni se enlazan encuestas difundidas desde el extranjero durante esos días.</p>
@@ -131,6 +132,7 @@ nav.toc ol{margin:0;padding-left:20px}
 
 <h2 id="directo">11. Noche electoral</h2>
 <p>Los datos de participación y escrutinio vienen del Ministerio del Interior, con la hora de cada actualización. La página los vuelve a leer cada minuto. El escrutinio de la noche es provisional: el voto de los españoles que viven en el extranjero se cuenta días después, en el escrutinio general, y puede mover algún escaño. Al principio llegan antes los votos de los municipios pequeños, así que la comparación con los sondeos es más fiable a partir de la mitad del escrutinio.</p>
+<p>Con el recuento terminado, «Cómo ha cambiado el voto de cada partido» compara los votos y el porcentaje de cada candidatura con los del 23-J de 2023 (escrutinio definitivo). El porcentaje es sobre los votos válidos (candidaturas y voto en blanco). Frente Amplio se compara con Sumar, la coalición de 2023 en la que también iban Compromís y Podemos, y UPN va aparte del PP en los dos años, como en el recuento oficial. Las candidaturas con menos del 0,3 % en los dos años se suman en «Otros».</p>
 
 <h2 id="limites">12. Lo que 176 no hace</h2>
 <ul>

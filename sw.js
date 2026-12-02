@@ -1,8 +1,8 @@
 // Service worker de 176: red primero (los datos cambian a menudo) y copia local para abrir sin conexión.
 // En quiensuma176.pages.dev (Cloudflare), si la red no responde a tiempo (en España algunos operadores bloquean
 // direcciones de Cloudflare durante los partidos de LaLiga), lleva a la dirección alternativa de GitHub Pages.
-var CACHE = '176-v15';
-var BASE = ['./', 'index.html', 'aprende.js', 'data/mapa.js', 'data/contenido.js', 'data/sondeos.js', 'data/sondeos-xvi.js', 'data/escrutinio.js', 'data/senado2023.js', 'data/afinidad.js', 'data/serie.js', 'data/transferencia.js', 'manifest.webmanifest', 'icons/icono-192.png', 'icons/icono-512.png', 'icons/icono.svg'];
+var CACHE = '176-v16';
+var BASE = ['./', 'index.html', 'aprende.js', 'data/mapa.js', 'data/contenido.js', 'data/sondeos.js', 'data/sondeos-xvi.js', 'data/escrutinio.js', 'data/senado2023.js', 'data/congreso2023.js', 'data/afinidad.js', 'data/serie.js', 'data/transferencia.js', 'manifest.webmanifest', 'icons/icono-192.png', 'icons/icono-512.png', 'icons/icono.svg'];
 var ALT = 'https://marcos86go.github.io/176/';
 var EN_CF = /\.pages\.dev$/.test(self.location.hostname);
 var T_PAGINA = 5000, T_DATOS = 15000, T_ALT = 6000;

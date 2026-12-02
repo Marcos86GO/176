@@ -309,6 +309,21 @@ table.tmat th,table.tmat td{padding:4px 6px;text-align:right;border-bottom:1px s
 table.tmat th:first-child,table.tmat td:first-child{text-align:left}
 table.tmat thead th{color:var(--muted);font-weight:700}
 table.tmat td.max{font-weight:800;color:var(--ink)}
+/* Del 23-J al 29-N: dos barras por partido (2023 clara y fina, 29-N sólida) */
+.cmpl{display:grid;gap:9px;margin-top:12px}
+.cr{display:grid;grid-template-columns:92px 1fr 98px;gap:8px;align-items:center;font-family:var(--f-d);font-size:.86rem}
+.cr .cn{display:flex;align-items:center;gap:5px;min-width:0;font-weight:700}
+.cr .cn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr .cb{display:grid;gap:2px;align-content:center}
+.cr .cb i{display:block;height:6px;border-radius:0 4px 4px 0;min-width:0}
+.cr .cb i.y23{opacity:.4}
+.cr .cb i.y26{height:11px}
+.cr .cv{text-align:right;font-variant-numeric:tabular-nums;line-height:1.15;white-space:nowrap}
+.cr .cv b{font-size:.98rem}
+.cr .cv small{display:block;font-size:.72rem}
+.csw{display:inline-block;width:18px;border-radius:0 3px 3px 0;background:var(--ink)}
+.csw.y23{height:6px;opacity:.4} .csw.y26{height:11px}
+@media (max-width:380px){.cr{grid-template-columns:76px 1fr 88px;gap:6px;font-size:.8rem}.cr .cv b{font-size:.9rem}}
 .legend{display:flex;gap:10px 14px;flex-wrap:wrap;font-family:var(--f-d);font-size:.8rem;margin-top:10px}
 .legend span{display:inline-flex;align-items:center;gap:5px}
 
@@ -467,6 +482,7 @@ a.chip{text-decoration:none}
 <script src="data/sondeos-xvi.js"></script>
 <script src="data/escrutinio.js"></script>
 <script src="data/senado2023.js"></script>
+<script src="data/congreso2023.js"></script>
 <script src="data/afinidad.js"></script>
 <script src="data/serie.js"></script>
 <script src="data/transferencia.js"></script>
@@ -1177,8 +1193,8 @@ function wireLine(){
    de lo necesario. */
 var TR = PE.transferencia && PE.transferencia.matrices && PE.transferencia.matrices.length ? PE.transferencia : null;
 var TR_A = ['VOX','PP','PSOE','SUMAR','NAC','OTROS','ABS'], TR_B = ['SALF','VOX','PP','PSOE','FA','PODEMOS','ADELANTE','NAC','OTROS','ABS'];
-var TR_NAC = ['ERC','JUNTS','BILDU','PNV','BNG','CC'], trFoco = null;
-function trNom(k, lado){ return k === 'ABS' ? (lado === 'A' ? 'No votó' : 'No votaría') : k === 'NAC' ? 'Nacionalistas' : k === 'OTROS' ? 'Otros' : k === 'SUMAR' ? 'Sumar' : P(k).c; }
+var TR_NAC = ['ERC','JUNTS','BILDU','PNV','BNG','CC'], trFoco = {};
+function trNom(k, lado){ return k === 'ABS' ? (lado === 'B' ? 'No votaría' : 'No votó') : k === 'NAC' ? 'Nacionalistas' : k === 'OTROS' ? 'Otros' : k === 'SUMAR' ? 'Sumar' : P(k).c; }
 function trCorto(k, lado){ return k === 'FA' ? 'F. Amplio' : trNom(k, lado); }
 function partMediana(){
   var Pa = S.media.participacion; if(!Pa || !Pa.datos || !Pa.datos.length) return null;
@@ -1196,8 +1212,11 @@ function trMargen(voto, ks, part){
 function transfer(){
   if(!TR || !MP) return null;
   var pB = partMediana(); if(pB == null) return null;
-  var A = trMargen(TR.antes.voto, TR_A, TR.antes.participacion), B = trMargen(MP.voto, TR_B, pB);
-  var ref = TR.matrices.reduce(function(a, m){ return m.f > a ? m.f : a; }, MP.hasta);
+  return trCalc(trMargen(TR.antes.voto, TR_A, TR.antes.participacion), trMargen(MP.voto, TR_B, pB), MP.hasta);
+}
+// A y B: {voto, censo, part} de cada extremo; desde: fecha de referencia para el peso de cada matriz
+function trCalc(A, B, desde){
+  var ref = TR.matrices.reduce(function(a, m){ return m.f > a ? m.f : a; }, desde);
   var Ms = TR.matrices.filter(function(m){ return m.n > 0 && m.filas; }), pesos = Ms.map(function(m){ return pesoT(m, ref); }), W = pesos.reduce(function(a, b){ return a + b; }, 0);
   // fila media: de cada 100 de la categoría de 2023, cuántos van a cada una de hoy
   var fila = {}, X = {};
@@ -1216,7 +1235,10 @@ function transfer(){
   }
   return { A: A, B: B, X: X, fila: fila, Ms: Ms, peso: function(m){ return pesoT(m, ref) / W; } };
 }
-function trSankey(T){
+// o: {id, la, lb (rótulos de las columnas), ta, tb (qué es cada extremo, en los tips), hoy, ladoB ('B': intención; 'R': resultado), aria}
+var TR_OPC = { id:'trSvg', la:'ANTES DEL 23-J', lb:'HOY', ta:null, tb:' · media de hoy', hoy:' hoy', ladoB:'B', aria:'Transferencia de voto entre la media de sondeos de antes del 23-J de 2023 y la media de hoy' };
+function trSankey(T, o){
+  o = o || TR_OPC; var LB_ = o.ladoB, taTxt = o.ta || (TR ? ' · media del ' + fecha(TR.antes.f) : '');
   var Wd = 360, Hd = 330, top = 18, bot = 6, nw = 8, xA = 86, xB = 262, gA = 6, gB = 4;
   var esc1 = (Hd - top - bot - gB * (TR_B.length - 1)) / 100;
   function lay(ks, M, gap){ var tot = 0; ks.forEach(function(k){ tot += M[k] * esc1; }); var y = top + (Hd - top - bot - tot - gap * (ks.length - 1)) / 2, o = {};
@@ -1231,29 +1253,32 @@ function trSankey(T){
     var x0 = xA + nw, x1 = xB, mx = (x0 + x1) / 2, q = function(n){ return n.toFixed(1); };
     var d = 'M' + q(x0) + ',' + q(r.y0) + 'C' + q(mx) + ',' + q(r.y0) + ' ' + q(mx) + ',' + q(r.y1) + ' ' + q(x1) + ',' + q(r.y1) + 'L' + q(x1) + ',' + q(r.y1 + r.h) + 'C' + q(mx) + ',' + q(r.y1 + r.h) + ' ' + q(mx) + ',' + q(r.y0 + r.h) + ' ' + q(x0) + ',' + q(r.y0 + r.h) + 'Z';
     var pa = 100 * T.X[a][b] / T.A.censo[a], pb = 100 * T.X[a][b] / T.B.censo[b];
-    var tip = trNom(a, 'A') + ' en 2023 → ' + trNom(b, 'B') + ' hoy\nDe cada 100 ' + (a === 'ABS' ? 'que no votaron' : 'votantes de ' + trNom(a, 'A')) + ': ' + nf(pa, 1) + '\nDel ' + (b === 'ABS' ? 'que no votaría' : 'voto de ' + trNom(b, 'B')) + ' hoy: ' + nf(pb, 1) + ' %\n' + nf(T.X[a][b], 1) + ' % del censo';
+    var tip = trNom(a, 'A') + ' en 2023 → ' + trNom(b, LB_) + o.hoy + '\nDe cada 100 ' + (a === 'ABS' ? 'que no votaron' : 'votantes de ' + trNom(a, 'A')) + ': ' + nf(pa, 1) + '\nDel ' + (b === 'ABS' ? (LB_ === 'B' ? 'que no votaría' : 'que no votó') : 'voto de ' + trNom(b, LB_)) + o.hoy + ': ' + nf(pb, 1) + ' %\n' + nf(T.X[a][b], 1) + ' % del censo';
     g += '<path class="fl" data-a="' + a + '" data-b="' + b + '" d="' + d + '" fill="' + col(a) + '" fill-opacity="' + (a === b ? 0.3 : 0.55) + '" data-tip="' + esc(tip) + '"/>'; }); });
   function nodos(ks, Lx, M, x, lado){
     var labs = [];
     ks.forEach(function(k){ var n = Lx[k], v = M.voto[k], cz = M.censo[k];
-      var tip = trNom(k, lado) + (lado === 'A' ? ' · media del ' + fecha(TR.antes.f) : ' · media de hoy') + '\n' + (k === 'ABS' ? nf(cz, 1) + ' % del censo' : nf(v, 1) + ' % del voto (' + nf(cz, 1) + ' % del censo)');
-      g += '<rect class="nd" data-n="' + lado + k + '" x="' + x + '" y="' + n.y.toFixed(1) + '" width="' + nw + '" height="' + Math.max(n.h, 1.2).toFixed(1) + '" rx="2" fill="' + col(k) + '" data-tip="' + esc(tip) + '" tabindex="0" role="button" aria-label="' + esc(trNom(k, lado)) + '"/>';
+      var tip = trNom(k, lado) + (lado === 'A' ? taTxt : o.tb) + (M.nota && M.nota[k] ? '\n' + M.nota[k] : '') + '\n' + (k === 'ABS' ? nf(cz, 1) + ' % del censo' : nf(v, 1) + ' % del voto (' + nf(cz, 1) + ' % del censo)');
+      g += '<rect class="nd" data-n="' + (lado === 'A' ? 'A' : 'B') + k + '" x="' + x + '" y="' + n.y.toFixed(1) + '" width="' + nw + '" height="' + Math.max(n.h, 1.2).toFixed(1) + '" rx="2" fill="' + col(k) + '" data-tip="' + esc(tip) + '" tabindex="0" role="button" aria-label="' + esc(trNom(k, lado)) + '"/>';
       labs.push({ k: k, y: n.y + n.h / 2 + 3.5 }); });
     var prev = -1e9; labs.forEach(function(l){ l.y = Math.max(l.y, prev + 11); prev = l.y; });
     for(var i = labs.length - 1; i >= 0; i--) labs[i].y = Math.min(labs[i].y, i === labs.length - 1 ? Hd - 2 : labs[i+1].y - 11);
     labs.forEach(function(l){ var k = l.k, num = k === 'ABS' ? M.censo[k] : M.voto[k];
       g += '<text x="' + (lado === 'A' ? x - 5 : x + nw + 5) + '" y="' + l.y.toFixed(1) + '" text-anchor="' + (lado === 'A' ? 'end' : 'start') + '"><tspan class="nm">' + esc(trCorto(k, lado)) + '</tspan> ' + nf(num, 1) + '</text>'; });
   }
-  nodos(TR_A, LA, T.A, xA, 'A'); nodos(TR_B, LB, T.B, xB, 'B');
-  g += '<text x="' + (xA + nw/2) + '" y="10" text-anchor="middle" style="font-weight:700;letter-spacing:.06em">ANTES DEL 23-J</text><text x="' + (xB + nw/2) + '" y="10" text-anchor="middle" style="font-weight:700;letter-spacing:.06em">HOY</text>';
-  return '<svg class="sankey" id="trSvg" viewBox="0 0 ' + Wd + ' ' + Hd + '" role="img" aria-label="Transferencia de voto entre la media de sondeos de antes del 23-J de 2023 y la media de hoy">' + g + '</svg>';
+  nodos(TR_A, LA, T.A, xA, 'A'); nodos(TR_B, LB, T.B, xB, LB_);
+  g += '<text x="' + (xA + nw/2) + '" y="10" text-anchor="middle" style="font-weight:700;letter-spacing:.06em">' + o.la + '</text><text x="' + (xB + nw/2) + '" y="10" text-anchor="middle" style="font-weight:700;letter-spacing:.06em">' + o.lb + '</text>';
+  return '<svg class="sankey" id="' + o.id + '" viewBox="0 0 ' + Wd + ' ' + Hd + '" role="img" aria-label="' + esc(o.aria) + '">' + g + '</svg>';
+}
+function trTabla(T, ladoB){
+  var dest = TR_B.filter(function(b){ return b !== 'ABS'; }).concat(['ABS']);
+  return '<div class="tscroll"><table class="tmat"><thead><tr><th>De cada 100 de…</th>' + dest.map(function(b){ return '<th>' + esc(trCorto(b, ladoB || 'B')) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+    ['PP','PSOE','VOX','SUMAR','NAC','OTROS','ABS'].map(function(a){ var r = {}, mx = null; dest.forEach(function(b){ r[b] = 100 * T.X[a][b] / T.A.censo[a]; if(mx == null || r[b] > r[mx]) mx = b; });
+      return '<tr><td>' + dot(a) + esc(trNom(a, 'A')) + '</td>' + dest.map(function(b){ return '<td' + (b === mx ? ' class="max"' : '') + '>' + (r[b] < 0.05 ? '·' : nf(r[b], 1)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
 }
 function cardTransfer(){
   var T = transfer(); if(!T) return '';
-  var dest = TR_B.filter(function(b){ return b !== 'ABS'; }).concat(['ABS']);
-  var tabla = '<div class="tscroll"><table class="tmat"><thead><tr><th>De cada 100 de…</th>' + dest.map(function(b){ return '<th>' + esc(trCorto(b, 'B')) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-    ['PP','PSOE','VOX','SUMAR','NAC','OTROS','ABS'].map(function(a){ var r = {}, mx = null; dest.forEach(function(b){ r[b] = 100 * T.X[a][b] / T.A.censo[a]; if(mx == null || r[b] > r[mx]) mx = b; });
-      return '<tr><td>' + dot(a) + esc(trNom(a, 'A')) + '</td>' + dest.map(function(b){ return '<td' + (b === mx ? ' class="max"' : '') + '>' + (r[b] < 0.05 ? '·' : nf(r[b], 1)) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table></div>';
+  var tabla = trTabla(T);
   var fu = T.Ms.map(function(m){ return esc(m.i) + ' (' + fecha(m.f).replace(/ \d{4}$/, '') + ', ' + nf(m.n, 0) + ' entr., peso ' + nf(100 * T.peso(m), 0) + ' %): ' + link(m.fu); }).join('; ');
   var fiel = function(k){ return nf(100 * T.X[k][k] / T.A.censo[k], 0); }, ppvox = 100 * T.X.PP.VOX / T.A.censo.PP, sumPsoe = 100 * T.X.SUMAR.PSOE / T.A.censo.SUMAR;
   return '<div class="card"><p class="eyebrow">Transferencia de voto · ' + T.Ms.length + (T.Ms.length === 1 ? ' encuesta' : ' encuestas') + ' con matriz</p><h2>De dónde viene el voto de hoy</h2>' +
@@ -1263,13 +1288,13 @@ function cardTransfer(){
     hint('Cálculo propio. El alto de cada bloque es su parte del censo, para que quepa quien no vota: a la izquierda, con la participación real del 23-J (' + nf(T.A.part, 1) + ' %); a la derecha, con la estimada para el 29-N (' + nf(T.B.part, 1) + ' %). La cifra junto a cada partido es su porcentaje de voto en la media; junto a la abstención, su parte del censo. «No votó» incluye a quien aún no podía votar en 2023 y el voto nulo. Las cintas salen de las encuestas que publican cómo votaría hoy cada electorado de 2023 (recuerdo de voto): se promedian con el mismo peso que la media de sondeos y la tabla se ajusta para que sus totales coincidan con las dos medias. Las encuestas solo dan esa tabla para algunos partidos; nacionalistas y otros salen solo del CIS. Toca un bloque para ver solo sus cintas y una cinta para ver sus cifras.') +
     '<p class="src">Media de antes del 23-J: ' + TR.antes.encuestas.length + ' encuestas hasta el ' + fecha(TR.antes.f, 1) + ', de ' + link(TR.antes.fuente) + '. Matrices de transferencia: ' + fu + '.</p></div>';
 }
-function wireTransfer(){
-  var svg = $('#trSvg'); if(!svg) return;
-  var foco = function(n){ trFoco = trFoco === n ? null : n; svg.classList.toggle('foc', !!trFoco);
-    $$('.fl', svg).forEach(function(p){ p.classList.toggle('on', !!trFoco && (('A' + p.getAttribute('data-a')) === trFoco || ('B' + p.getAttribute('data-b')) === trFoco)); }); };
+function wireTransfer(id){
+  id = id || 'trSvg'; var svg = $('#' + id); if(!svg) return;
+  var foco = function(n){ var F = trFoco[id] = trFoco[id] === n ? null : n; svg.classList.toggle('foc', !!F);
+    $$('.fl', svg).forEach(function(p){ p.classList.toggle('on', !!F && (('A' + p.getAttribute('data-a')) === F || ('B' + p.getAttribute('data-b')) === F)); }); };
   $$('.nd', svg).forEach(function(r){ r.addEventListener('click', function(){ foco(r.getAttribute('data-n')); });
     r.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); foco(r.getAttribute('data-n')); } }); });
-  if(trFoco){ var f = trFoco; trFoco = null; foco(f); }
+  if(trFoco[id]){ var f = trFoco[id]; trFoco[id] = null; foco(f); }
 }
 
 /* Senado: la estimación cuenta candidaturas y el Senado disuelto, grupos; se comparan fila a fila */
@@ -1849,9 +1874,10 @@ function renderDirecto(){
     html += (PU ? cardPieDeUrna() : '') + dParticipacion(d.participacion || {}) + dPartMapa(d, f);
     html += '<div class="card"><p class="eyebrow">Esta noche</p><h2>Qué verás aquí desde las 20:00</h2><ul class="lead" style="margin:8px 0 0;padding-left:20px;display:grid;gap:6px"><li>Cuánto se ha escrutado y cómo va el reparto del Congreso y del Senado, actualizado cada pocos minutos.</li><li>Quién suma mayoría y quién va primero en cada provincia.</li><li>Cuánto se separa el resultado de la última media de sondeos publicada antes de la veda, la que ves en Intención.</li></ul></div>';
   } else html += dCam === 'senado' && haySenado(d) ? dSenado(d, f) + dSondeosSen(d, f) + dPactosSen(d, f) + dModos(d, f) + dMapaSen(d, f) + dPartMapa(d, f) :
-    dCongreso(d, f) + dSondeos(d, f) + dPactos(d, f) + dModos(d, f) + dMapa(d, f) + dPartMapa(d, f);
+    dCongreso(d, f) + dComparativa(d, f) + dFlujos(d, f) + dSondeos(d, f) + dPactos(d, f) + dModos(d, f) + dMapa(d, f) + dPartMapa(d, f);
   el.innerHTML = html;
-  wireHemi(el); wirePartyRows(el);
+  wireHemi(el); wirePartyRows(el); wireTransfer('trSvgR');
+  $$('[data-cmodo]', el).forEach(function(b){ b.onclick = function(){ cModo = b.getAttribute('data-cmodo'); var y = window.scrollY; renderDirecto(); window.scrollTo(0, y); }; });
   $$('[data-dcam]', el).forEach(function(b){ b.onclick = function(){ dCam = b.getAttribute('data-dcam'); var y = window.scrollY; renderDirecto(); window.scrollTo(0, y); }; });
   $$('[data-pmodo]', el).forEach(function(b){ b.onclick = function(){ pModo = b.getAttribute('data-pmodo'); var y = window.scrollY; renderDirecto(); window.scrollTo(0, y); }; });
   $$('[data-dref]', el).forEach(function(b){ b.onclick = function(){ dRef = b.getAttribute('data-dref'); var y = window.scrollY; renderDirecto(); window.scrollTo(0, y); }; });
@@ -1929,6 +1955,115 @@ function dCongreso(d, f){
     hemi(H, '176', 'mayoría absoluta') + tb +
     hint('Cada punto es un escaño, repartido con los votos contados hasta ahora en cada provincia. Los de una provincia solo se suman cuando lleva al menos el ' + MIN_PROV + ' % escrutado, porque al principio llegan sobre todo las mesas pequeñas' + (H.PEND ? '; los grises son de provincias que aún no llegan' : '') + '. «Voto» es el porcentaje sobre los votos válidos de toda España. UPN y Compromís van aparte, como en el recuento oficial. «Antes» compara con el Congreso que se disolvió, cada partido con sus escaños (Frente Amplio con los de Sumar); sale cuando todas las provincias tienen sus escaños asignados. Toca un partido para ver su ficha. Pulsa «Senado» para ver la otra cámara.') +
     '<p class="src">Fuente: ' + link(d.fuente || { t:'Ministerio del Interior, resultados provisionales', u:'https://www.infoelectoral.interior.gob.es/' }) + '.</p></div>';
+}
+/* ---------- Del 23-J al 29-N: voto de cada partido y transferencia de voto ----------
+   Votos absolutos de toda España: los de 2023 en data/congreso2023.js (escrutinio definitivo) y los del 29-N en
+   votos de data/escrutinio.js (los escribe scripts/escrutinio.py). Solo con el recuento terminado (fase «final»):
+   con el recuento a medias, las cantidades no se pueden comparar. Frente Amplio se compara con Sumar, que en 2023
+   llevaba también a Compromís y Podemos. */
+var R23 = PE.congreso23 || null, cModo = 'votos';
+function cNom(k){ return k === 'OTROS' ? 'Otros' : k === 'BLANCO' ? 'En blanco' : k === 'FA' ? 'F. Amplio' : P(k).c; }
+function cCol(k){ return k === 'BLANCO' ? 'var(--p-ABS)' : col(k); }
+function cmpDatos(d){
+  var V = d.votos; if(!R23 || !V || !V.partidos || !V.validos) return null;
+  var A = {}, B = {}, E23 = {}, E26 = d.escanos || {}, ids = {}, k;
+  for(k in R23.partidos) A[k === 'SUMAR' ? 'FA' : k] = R23.partidos[k];
+  for(k in V.partidos) B[k] = V.partidos[k];
+  for(k in (R23.escanos || {})) E23[k === 'SUMAR' ? 'FA' : k] = R23.escanos[k];
+  // partidos con al menos el 0,3 % o algún escaño en una de las dos; el resto va a «Otros»
+  for(k in A) if(100 * A[k] / R23.validos >= 0.3 || E23[k]) ids[k] = 1;
+  for(k in B) if(100 * B[k] / V.validos >= 0.3 || E26[k]) ids[k] = 1;
+  var lista = Object.keys(ids).sort(function(x, y){ return (B[y] || 0) - (B[x] || 0) || (A[y] || 0) - (A[x] || 0); });
+  var resto = function(X, R){ var t = 0; lista.forEach(function(j){ t += X[j] || 0; }); return R.validos - (R.blanco || 0) - t; };
+  A.OTROS = resto(A, R23); B.OTROS = resto(B, V); A.BLANCO = R23.blanco || 0; B.BLANCO = V.blanco || 0;
+  return { ids: lista.concat(['OTROS', 'BLANCO']), partidos: lista, A: A, B: B, tA: R23.validos, tB: V.validos, E23: E23, E26: E26, V: V };
+}
+function sgnN(x){ return (x > 0 ? '+' : x < 0 ? '−' : '±') + nf(Math.abs(x), 0); }
+function dComparativa(d, f){
+  if(f !== 'final') return '';
+  var X = cmpDatos(d); if(!X) return '';
+  var vot = cModo === 'votos', V = X.V;
+  var pc = function(M, t, k){ return M[k] == null ? null : 100 * M[k] / t; };
+  var val = function(lado, k){ var M = lado === 'A' ? X.A : X.B; return M[k] == null ? null : vot ? M[k] : pc(M, lado === 'A' ? X.tA : X.tB, k); };
+  var fmt = function(x){ return vot ? nf(x, 0) : nf(x, 1) + ' %'; };
+  var mx = 0; X.ids.forEach(function(k){ mx = Math.max(mx, val('A', k) || 0, val('B', k) || 0); });
+  var w = function(x){ return x == null ? 0 : Math.max(0.4, 100 * x / mx).toFixed(1); };
+  var ausA = function(k){ return k === 'COMPROMIS' || k === 'PODEMOS' ? 'en 2023, dentro de Sumar' : 'sin candidatura en 2023'; };
+  var difTxt = function(a, b){ if(a == null || b == null) return null; var x = b - a;
+    if(!vot){ x = Math.round(x * 10) / 10; return { c: x > 0 ? 'up' : x < 0 ? 'down' : 'eq', t: (x > 0 ? '+' : x < 0 ? '−' : '±') + nf(Math.abs(x), 1) + ' p.' }; }
+    return { c: x > 0 ? 'up' : x < 0 ? 'down' : 'eq', t: sgnN(x) }; };
+  var filas = X.ids.map(function(k){
+    var a = val('A', k), b = val('B', k), df = difTxt(a, b), pa = pc(X.A, X.tA, k), pb = pc(X.B, X.tB, k), va = X.A[k], vb = X.B[k];
+    var tip = (k === 'FA' ? 'Frente Amplio (en 2023, Sumar)' : k === 'OTROS' ? 'Otras candidaturas' : k === 'BLANCO' ? 'Voto en blanco' : P(k).n || P(k).c) +
+      '\n29-N 2026: ' + (vb == null ? 'sin candidatura' : nf(vb, 0) + ' votos · ' + nf(pb, 2) + ' %' + (X.E26[k] ? ' · ' + X.E26[k] + ' escaños' : '')) +
+      '\n23-J 2023: ' + (va == null ? ausA(k) : nf(va, 0) + ' votos · ' + nf(pa, 2) + ' %' + (X.E23[k] ? ' · ' + X.E23[k] + ' escaños' : '')) +
+      (va != null && vb != null ? '\nDiferencia: ' + sgnN(vb - va) + ' votos · ' + (pb - pa >= 0 ? '+' : '−') + nf(Math.abs(pb - pa), 2) + ' puntos' : '');
+    return '<div class="cr" data-tip="' + esc(tip) + '"><span class="cn"><i class="dot" style="background:' + cCol(k) + '"></i><span>' + esc(cNom(k)) + '</span></span>' +
+      '<span class="cb"><i class="y23" style="width:' + w(a) + '%;background:' + cCol(k) + '"></i><i class="y26" style="width:' + w(b) + '%;background:' + cCol(k) + '"></i></span>' +
+      '<span class="cv">' + (b == null ? '<b class="muted">—</b><small class="muted">sin candidatura</small>' : '<b class="num">' + fmt(b) + '</b>' + (df ? '<small class="delta ' + df.c + '">' + df.t + '</small>' : '<small class="muted">' + (k === 'COMPROMIS' || k === 'PODEMOS' ? 'en Sumar en 2023' : 'nuevo') + '</small>')) + '</span></div>';
+  }).join('');
+  // frase: quién gana y quién pierde más (en votos o en puntos, según lo elegido), y el espacio de Sumar
+  var cambio = X.partidos.filter(function(k){ return X.A[k] != null && X.B[k] != null && k !== 'FA'; }).map(function(k){ return [k, vot ? X.B[k] - X.A[k] : pc(X.B, X.tB, k) - pc(X.A, X.tA, k)]; }).sort(function(p, q){ return q[1] - p[1]; });
+  var cTxt = function(c){ return vot ? sgnN(c[1]) + ' votos' : (c[1] >= 0 ? '+' : '−') + nf(Math.abs(c[1]), 1) + ' puntos'; };
+  var gana = cambio[0], pierde = cambio[cambio.length - 1];
+  var s23 = X.A.FA || 0, s26 = (X.B.FA || 0) + (X.B.COMPROMIS || 0) + (X.B.PODEMOS || 0);
+  var lead = 'El 29-N votaron <b>' + nf(V.votantes, 0) + '</b> personas, ' + nf(Math.abs(V.votantes - R23.votantes), 0) + (V.votantes >= R23.votantes ? ' más' : ' menos') + ' que el 23-J de 2023' + (d.definitivo ? '' : ' (aún sin el voto del extranjero, que en 2023 sí está)') + '.' +
+    (gana && gana[1] > 0 ? (vot ? ' Quien más votos gana es ' : ' Quien más sube es ') + esc(P(gana[0]).c) + ' (' + cTxt(gana) + ')' : '') +
+    (pierde && pierde[1] < 0 ? (vot ? '; quien más pierde, ' : '; quien más baja, ') + esc(P(pierde[0]).c) + ' (' + cTxt(pierde) + ')' : '') + '. ' +
+    'Frente Amplio, Compromís y Podemos, que en 2023 se presentaron juntos como Sumar, suman ' + (vot ? nf(s26, 0) + ' votos, frente a ' + nf(s23, 0) : nf(100 * s26 / X.tB, 1) + ' %, frente al ' + nf(100 * s23 / X.tA, 1) + ' %') + ' de Sumar.';
+  var tabla = '<div class="tscroll"><table class="ptable"><thead><tr><th>Fuerza</th><th>Votos 23-J</th><th>%</th><th>Votos 29-N</th><th>%</th><th>Diferencia</th><th>Puntos</th></tr></thead><tbody>' +
+    X.ids.map(function(k){ var va = X.A[k], vb = X.B[k], pa = pc(X.A, X.tA, k), pb = pc(X.B, X.tB, k);
+      return '<tr><td><span class="pn"><i class="dot" style="background:' + cCol(k) + '"></i><span>' + esc(cNom(k)) + '</span></span></td><td>' + (va == null ? '—' : nf(va, 0)) + '</td><td class="muted">' + (pa == null ? '' : nf(pa, 2)) + '</td><td><b>' + (vb == null ? '—' : nf(vb, 0)) + '</b></td><td class="muted">' + (pb == null ? '' : nf(pb, 2)) + '</td>' +
+        '<td>' + (va != null && vb != null ? sgnN(vb - va) : '') + '</td><td>' + (va != null && vb != null ? (pb - pa >= 0 ? '+' : '−') + nf(Math.abs(pb - pa), 2) : '') + '</td></tr>'; }).join('') +
+    [['Votos válidos', R23.validos, V.validos], ['Votos nulos', R23.nulos, V.nulos], ['Votantes', R23.votantes, V.votantes]].map(function(r){
+      return '<tr><td><b>' + r[0] + '</b></td><td>' + nf(r[1], 0) + '</td><td></td><td><b>' + nf(r[2], 0) + '</b></td><td></td><td>' + sgnN(r[2] - r[1]) + '</td><td></td></tr>'; }).join('') +
+    '</tbody></table></div>';
+  return '<div class="card"><div class="row between"><div><p class="eyebrow">Del 23-J al 29-N · Congreso</p><h2>Cómo ha cambiado el voto de cada partido</h2></div>' +
+    '<div class="seg" role="group" aria-label="Ver el voto en"><button type="button" data-cmodo="votos" aria-pressed="' + vot + '">Votos</button><button type="button" data-cmodo="pct" aria-pressed="' + (!vot) + '">Porcentaje</button></div></div>' +
+    '<p class="lead">' + lead + '</p>' +
+    '<div class="legend"><span><i class="csw y23"></i>23-J 2023</span><span><i class="csw y26"></i>29-N 2026</span><span class="muted">' + (vot ? 'Cifra: votos del 29-N y diferencia con 2023' : 'Cifra: % del 29-N y diferencia en puntos') + '</span></div>' +
+    '<div class="cmpl">' + filas + '</div>' +
+    '<details class="hint"><summary>Ver la tabla</summary>' + tabla + '</details>' +
+    hint('Cada partido tiene dos barras: la clara, más fina, es su resultado del 23 de julio de 2023; la sólida, el del 29 de noviembre de 2026. Con «Votos» se comparan los votos recibidos en toda España; con «Porcentaje», su parte de los votos válidos (los de candidaturas más el voto en blanco), que es lo que cuenta para el reparto de escaños. La cifra pequeña es la diferencia con 2023, en votos o en puntos. Frente Amplio se compara con Sumar, la coalición de 2023 en la que iban también Compromís y Podemos; UPN va aparte del PP en los dos años, como en el recuento oficial. «Otros» suma las candidaturas con menos del 0,3 % en los dos años. ' +
+      (d.definitivo ? 'Los dos años son el escrutinio definitivo, con el voto de los españoles que viven en el extranjero.' : 'El 23-J es el escrutinio definitivo, que ya incluye el voto de los españoles que viven en el extranjero; el 29-N, el recuento provisional, que aún no lo incluye. Se actualizará con el escrutinio general.') + ' Pasa el dedo o el ratón por una fila para ver las dos cifras completas.') +
+    '<p class="src">Fuente: 23-J, ' + link(R23.fuente) + '; 29-N, ' + link(d.fuente || { t:'Ministerio del Interior, resultados provisionales', u:'https://www.infoelectoral.interior.gob.es/' }) + '.</p></div>';
+}
+/* Transferencia de voto entre los resultados: los extremos son los resultados reales en % del censo y las cintas, las
+   matrices de las encuestas preelectorales (data/transferencia.js) ajustadas a ellos con el mismo método que en
+   Intención (trCalc). PP incluye UPN y Frente Amplio a Compromís, como en las matrices; «Otros» incluye el voto en
+   blanco y «No votó», la abstención y el voto nulo. 2023 va con la participación sin el voto del extranjero
+   (participacion.final.p23), la misma base que el recuento provisional del 29-N. */
+function trMargenR(R, ks, pv){
+  var g = function(k){ return R.partidos[k] || 0; }, v = {}, t = 0, c = {};
+  ks.forEach(function(k){ if(k === 'ABS' || k === 'OTROS') return;
+    var n = k === 'NAC' ? TR_NAC.reduce(function(a, j){ return a + g(j); }, 0) : k === 'PP' ? g('PP') + g('UPN') : k === 'FA' ? g('FA') + g('COMPROMIS') : g(k);
+    v[k] = 100 * n / R.validos; t += v[k]; });
+  v.OTROS = Math.max(0, 100 - t);
+  Object.keys(v).forEach(function(k){ c[k] = v[k] * pv / 100; }); c.ABS = 100 - pv;
+  return { voto: v, censo: c, part: pv, nota: { PP:'con UPN', FA:'con Compromís', NAC:'ERC, Junts, EH Bildu, PNV, BNG y CC', OTROS:'resto de candidaturas y voto en blanco', ABS:'abstención y voto nulo' } };
+}
+var TR_OPC_R = { id:'trSvgR', la:'23-J 2023', lb:'29-N 2026', ta:' · resultado del 23-J', tb:' · resultado del 29-N', hoy:' el 29-N', ladoB:'R', aria:'Transferencia de voto estimada entre los resultados del 23-J de 2023 y los del 29-N de 2026' };
+function transferRes(d){
+  var V = d.votos; if(!TR || !R23 || !V || !V.partidos || !V.validos || !V.censo || !V.votantes) return null;
+  var fin = (d.participacion || {}).final || {};
+  // validos en % del censo: el 29-N, tal como llegan; 2023, con la participación de la misma base (sin extranjero mientras el 29-N no lo tenga)
+  var pB = 100 * V.validos / V.censo, pA = d.definitivo || fin.p23 == null ? 100 * R23.validos / R23.censo : fin.p23 * R23.validos / R23.votantes;
+  return trCalc(trMargenR(R23, TR_A, pA), trMargenR(V, TR_B, pB), C.meta.eleccion);
+}
+function dFlujos(d, f){
+  if(f !== 'final') return '';
+  var T = transferRes(d); if(!T) return '';
+  var dA = function(a, b){ return 100 * T.X[a][b] / T.A.censo[a]; }, dB = function(a, b){ return 100 * T.X[a][b] / T.B.censo[b]; };
+  var fu = T.Ms.map(function(m){ return esc(m.i) + ' (' + fecha(m.f).replace(/ \d{4}$/, '') + ', ' + nf(m.n, 0) + ' entr., peso ' + nf(100 * T.peso(m), 0) + ' %): ' + link(m.fu); }).join('; ');
+  var lead = 'Repitieron voto unos ' + nf(dA('PP', 'PP'), 0) + ' de cada 100 votantes del PP en 2023, ' + nf(dA('PSOE', 'PSOE'), 0) + ' del PSOE y ' + nf(dA('VOX', 'VOX'), 0) + ' de Vox. ' +
+    'De cada 100 votos de Vox el 29-N, unos ' + nf(dB('VOX', 'VOX'), 0) + ' son de quien ya le votó en 2023, ' + nf(dB('PP', 'VOX'), 0) + ' del PP y ' + nf(dB('ABS', 'VOX'), 0) + ' de quien no votó. ' +
+    'De Sumar, unos ' + nf(dA('SUMAR', 'FA'), 0) + ' de cada 100 votaron a Frente Amplio o Compromís y ' + nf(dA('SUMAR', 'PSOE'), 0) + ', al PSOE. Y de cada 100 que no votaron en 2023, ' + nf(100 - dA('ABS', 'ABS'), 0) + ' sí lo hicieron el 29-N.';
+  return '<div class="card"><p class="eyebrow">Del 23-J al 29-N · estimación</p><h2>Cómo se ha movido el voto</h2>' +
+    '<p class="lead">' + lead + '</p>' +
+    trSankey(T, TR_OPC_R) +
+    '<details class="hint"><summary>Ver la tabla</summary>' + trTabla(T, 'R') + '<p class="src">Cada fila suma 100: cómo votó el 29-N cada electorado de 2023, según la estimación. En negrita, el destino principal.</p></details>' +
+    hint('Cálculo propio. El voto es secreto, así que nadie sabe con certeza a quién votó cada persona: los dos extremos son los resultados reales y las cintas, una estimación. Salen de las encuestas que, antes del 29-N, preguntaron a quién votó cada uno en 2023 y a quién pensaba votar (recuerdo de voto): se promedian con el mismo peso que la media de sondeos y la tabla se ajusta para que sus totales coincidan exactamente con los dos resultados. El alto de cada bloque es su parte del censo, para que quepa quien no vota: a la izquierda, con la participación del 23-J ' + (d.definitivo ? '' : 'sin el voto del extranjero, la misma base que el recuento provisional del 29-N ') + '(' + nf(T.A.part, 1) + ' % de votos válidos sobre el censo); a la derecha, la del 29-N (' + nf(T.B.part, 1) + ' %). La cifra junto a cada partido es su porcentaje de voto; junto a «No votó», su parte del censo. «No votó» incluye el voto nulo y, en 2023, a quien aún no podía votar; «Otros», el voto en blanco. PP incluye UPN; Frente Amplio, Compromís, y «Nacionalistas», ERC, Junts, EH Bildu, PNV, BNG y CC. Las encuestas solo dan esa tabla para algunos partidos; nacionalistas y otros salen solo del CIS. Cuando se publique una encuesta posterior a las elecciones con recuerdo de voto, la estimación se podrá afinar. Toca un bloque para ver solo sus cintas y una cinta para ver sus cifras.') +
+    '<p class="src">Resultados: 23-J, ' + link(R23.fuente) + '; 29-N, ' + link(d.fuente || { t:'Ministerio del Interior', u:'https://www.infoelectoral.interior.gob.es/' }) + '. Matrices de transferencia: ' + fu + '.</p></div>';
 }
 function dPactos(d, f){
   var C0 = escCont(d), E = C0.E, fin = f === 'final';

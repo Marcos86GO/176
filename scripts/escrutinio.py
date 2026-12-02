@@ -14,7 +14,7 @@ Uso (desde la raíz del repositorio):
 Códigos de salida: 0 = archivo actualizado; 3 = sin datos nuevos (no hay que hacer
 commit); 1 = error (el archivo no se toca).
 
-Qué rellena: fase, actualizado, escrutado, voto, escanos, prov (e, v, s, V),
+Qué rellena: fase, actualizado, escrutado, voto, votos (absolutos), escanos, prov (e, v, s, V),
 participacion.final, historia, senado.escrutado, senado.electos, modos.espana.voto,
 fuente y fuenteHash. Conserva todo lo demás: participacion.avances, definitivo,
 notaDefinitivo, modos (correo, extranjero…), senado.designados, senado.prov…
@@ -177,6 +177,21 @@ def candidaturas(resultados, tabla):
     return votos, escanos, otros
 
 
+def absolutos(d, tabla=None):
+    """Votos absolutos de toda España: {partidos: {código: votos}, otros, blanco, nulos, validos, votantes, censo, escanos}.
+    Sirve para el 29-N (votos en data/escrutinio.js) y para 2023 (data/congreso2023.js, con SUMAR aparte)."""
+    md = d.get('metaData') or {}
+    votos, escanos, otros = candidaturas(d.get('results') or [], tabla or CONGRESO)
+    blanco = int(md.get('whiteVotes') or 0)
+    validos = sum(votos.values()) + sum(otros.values()) + blanco
+    return {
+        'partidos': dict(sorted(votos.items(), key=lambda x: -x[1])),
+        'otros': sum(otros.values()), 'blanco': blanco, 'nulos': int(md.get('nullVotes') or 0),
+        'validos': validos, 'votantes': int(md.get('votes') or 0), 'censo': int(md.get('census') or 0),
+        'escanos': dict(sorted(escanos.items(), key=lambda x: -x[1])),
+    }
+
+
 def provincia(eleccion, ine, nacional):
     """Resultado de una provincia: su página o, si falla, la entrada del mapa nacional."""
     ident, ruta = PROVINCIAS[ine]
@@ -329,6 +344,9 @@ def main():
     nuevo['actualizado'] = ahora.isoformat()
     nuevo['escrutado'] = r1(escrutado) if escrutado < 100 else 100
     nuevo['voto'] = voto
+    ab = absolutos(nac)
+    del ab['escanos']
+    nuevo['votos'] = ab
     nuevo['escanos'] = escanos
     nuevo['prov'] = prov
     part = dict(actual.get('participacion') or {})
