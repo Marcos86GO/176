@@ -1,7 +1,7 @@
 window.PE=window.PE||{};window.PE.escrutinio=
 {
  "fase": "final",
- "actualizado": "2026-11-30T05:30:58+01:00",
+ "actualizado": "2026-12-05T19:53:00+01:00",
  "participacion": {
   "avances": [
    {
@@ -498,7 +498,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
  },
  "escanos": {
   "PP": 132,
-  "PSOE": 116,
+  "PSOE": 117,
   "VOX": 52,
   "ERC": 11,
   "FA": 10,
@@ -506,7 +506,7 @@ window.PE=window.PE||{};window.PE.escrutinio=
   "JUNTS": 5,
   "ADELANTE": 4,
   "COMPROMIS": 3,
-  "BNG": 3,
+  "BNG": 2,
   "PNV": 3,
   "CC": 2,
   "UPN": 2
@@ -773,8 +773,8 @@ window.PE=window.PE||{};window.PE.escrutinio=
    },
    "s": {
     "PP": 4,
-    "PSOE": 2,
-    "BNG": 2
+    "PSOE": 3,
+    "BNG": 1
    },
    "V": 733009,
    "p": 79.7
@@ -3820,8 +3820,8 @@ window.PE=window.PE||{};window.PE.escrutinio=
   }
  },
  "fuente": {
-  "t": "Ministerio del Interior, escrutinio provisional (vía El Español)",
-  "u": "https://www.elespanol.com/elecciones/generales/"
+  "t": "Ministerio del Interior, escrutinio provisional (vía El Español); escaño de A Coruña, escrutinio general de la Junta Electoral Provincial con el voto del extranjero (vía Demócrata)",
+  "u": "https://www.democrata.es/elecciones-generales-espana/nuevo-resultado-elecciones-29n-voto-cera/"
  },
  "fuenteHash": "fb26d8f4649fa8d819aa7cd4cba4008e/e89c730cfd9f6e301cf9978013def074"
 }
