@@ -3394,6 +3394,16 @@ window.PE=window.PE||{};window.PE.escrutinio=
   }
  ],
  "definitivo": false,
+ "general": {
+  "enCurso": true,
+  "cambios": [
+   {
+    "p": "15",
+    "gana": "PSOE",
+    "pierde": "BNG"
+   }
+  ]
+ },
  "modos": {
   "presencial": {
    "votos": 27581815

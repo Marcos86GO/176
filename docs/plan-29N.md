@@ -54,6 +54,7 @@ Primera línea `window.PE=window.PE||{};window.PE.escrutinio=`, después un obje
 | `historia` | actualizaciones anteriores `{h, e, voto}` (para la gráfica del desvío); se añade el dato anterior en cada actualización |
 | `senado` | `escrutado`, `electos` (por candidatura), `designados`, `notaDesignados` y `prov`: `{código de provincia: {e: % escrutado, s: {senadores elegidos}}}` (islas sumadas en su provincia). Con `prov` funcionan el umbral por provincia y el mapa del Senado; sin él, el mapa del Senado dice que aún no hay datos |
 | `modos` | `presencial.votos`, `correo.votos`, `extranjero` (`contado`, `votos`, `censo`, `voto`), `espana.voto` (voto por partido sin el extranjero), `fuente` |
+| `general` | escrutinio general en marcha: `enCurso` (true hasta que sea `definitivo`), `cambios` (`[{p: código de provincia, gana, pierde}]`, escaños que mueve el voto del extranjero) y `nota` opcional. Resultados lo dice arriba y lista los cambios (8-D) |
 | `fuente` | `{t, u}` de los datos |
 
 Códigos de partido: PP (incluye UPN), PSOE, VOX, FA (Frente Amplio; heredero de Sumar), PODEMOS, ERC, JUNTS, BILDU, PNV, BNG, CC, ADELANTE, SALF. En el Senado: SDP (candidatura conjunta de PSOE y Frente Amplio) y OTROS.
@@ -105,7 +106,7 @@ Todas se ejecutan en la conversación `session_01PUGr7biere6byqxXUQMTp9` (fijada
 | Lun 30-N 01:30 | Última de la noche; `fase: "final"` si está al 100 %, sin `definitivo` | `trig_012234UjAPf6dnq5m4imZgWb` |
 | 30-N 5:30, 9:30, 13:30, 17:30, 21:30 | Seguimiento cada 4 h | `trig_01K3NVyNUztmEzkCMSsLdoeE` |
 | 1-D cada 4 h desde la 01:30 | Seguimiento cada 4 h | `trig_01QtaqoWeeK4R3gDJTxzLvNL` |
-| Diaria 10:37, diciembre a febrero | Seguimiento diario hasta el resultado definitivo | `trig_01NDzk881bS7WKrmY7wq6rDp` |
+| Diaria 10:37 desde el 8-D | Seguimiento diario hasta el resultado definitivo (recreada el 8-D en `session_01PUGr7bNLypPmXQHv3yrBYZ`: las de seguimiento del 30-N, el 1-D y la diaria original `trig_01NDzk881bS7WKrmY7wq6rDp` se borraron por error y la diaria no llegó a ejecutarse) | `trig_014e6QSV8adWk8Awg9Cdyi23` |
 
 Tareas del recuento: 20:15 `trig_01Ch1GWJRDfpS962nRCV5egV` · 20:30 `trig_01PuVguUxgGrbyrzuUSTfgM2` · 20:45 `trig_01QYDi6F23YYotJRHnQbDRBK` · 21:00 `trig_015WVUxnd6aCkQ59UQQibvUL` · 21:15 `trig_018Eemwg78rtGYDGzoBNt64s` · 21:30 `trig_01RqiDMw7pgGVzT4X9Pwi9m5` · 21:45 `trig_018a1HFkXqdHxKmM9ok8qa7k` · 22:00 `trig_01RvfJ8u9C8ad5RKisjQ7cqq` · 22:15 `trig_01TgrnczU3y1bLss7m2D6X2n` · 22:30 `trig_01XUq54J4ZGzX7wcnaNVwrWi` · 22:45 `trig_01KUgGcyBFL6AdTDwEpronA8` · 23:00 `trig_019ue3ZNh4bfUicR34kujAwy` · 23:15 `trig_01XEGgphEnsWHv2KvxPCWY5U` · 23:30 `trig_014W7nu7mF1LT45oaQrcYX8S` · 23:45 `trig_011wJ1pNibPNEWvrU9P6HPv2` · 00:00 `trig_01YaMtqBfZLq2fwhLny5u5P9` · 00:15 `trig_01G1qMnAZ1ynaYJocoXrqDeh` · 00:30 `trig_013vKaenkJgSyqJsH78yu79Z` · 00:45 `trig_01XzHS1hBFan8jq85KS7rzoQ` · 01:00 `trig_01EdiWVLf7LJ1yqayA4MQrQR`.
 
