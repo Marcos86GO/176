@@ -1,7 +1,7 @@
 window.PE=window.PE||{};window.PE.escrutinio=
 {
  "fase": "final",
- "actualizado": "2026-12-05T19:53:00+01:00",
+ "actualizado": "2026-12-12T16:57:00+01:00",
  "participacion": {
   "avances": [
    {
@@ -3402,7 +3402,8 @@ window.PE=window.PE||{};window.PE.escrutinio=
     "gana": "PSOE",
     "pierde": "BNG"
    }
-  ]
+  ],
+  "nota": "Actualización: el 12 de diciembre la Junta Electoral Central rechazó los recursos de Vox contra el voto exterior en 35 provincias y ordenó proclamar a los electos con el resultado del escrutinio general, así que el reparto de escaños ya no cambiará. Falta la publicación oficial de los votos en el BOE."
  },
  "modos": {
   "presencial": {
