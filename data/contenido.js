@@ -1,7 +1,8 @@
 window.PE=window.PE||{};window.PE.contenido=
 {
  "meta": {
-  "legislatura": "XV Legislatura (2023-2026)",
+  "legislatura": "XVI Legislatura (2026-)",
+  "etapa": "XVI",
   "disolucion": "2026-10-06",
   "eleccion": "2026-11-29",
   "campana": [
@@ -21,8 +22,9 @@ window.PE=window.PE||{};window.PE.contenido=
    "t": "Referencia del Consejo de Ministros (La Moncloa): Real Decreto de disolución y convocatoria",
    "u": "https://www.lamoncloa.gob.es/consejodeministros/referencias/Paginas/2026/20261005-referencia-convocatoria-elecciones.aspx"
   },
-  "revisado": "2026-11-25",
-  "contexto": "El 2 de octubre de 2026 el Congreso rechazó los dos decretos de vivienda del Gobierno con los votos de PP, Vox y Junts. Tres días después Pedro Sánchez disolvió las Cortes. Hasta que se constituyan las nuevas cámaras el 23 de diciembre, el Gobierno sigue en funciones y del Congreso y el Senado solo trabaja la Diputación Permanente."
+  "revisado": "2026-12-23",
+  "contexto": "El 23 de diciembre de 2026 se constituyeron las Cortes salidas de las elecciones del 29 de noviembre. Cayetana Álvarez de Toledo (PP) preside el Congreso, elegida con los votos de PP, Vox y UPN, y Pedro Rollán (PP) sigue al frente del Senado, donde el PP tiene mayoría absoluta. Ahora el Rey abre la ronda de consultas con los partidos y propone un candidato a la investidura; hasta que haya nuevo Gobierno, el de Pedro Sánchez sigue en funciones.",
+  "contextoXV": "El 2 de octubre de 2026 el Congreso rechazó los dos decretos de vivienda del Gobierno con los votos de PP, Vox y Junts. Tres días después Pedro Sánchez disolvió las Cortes. Hasta que se constituyan las nuevas cámaras el 23 de diciembre, el Gobierno sigue en funciones y del Congreso y el Senado solo trabaja la Diputación Permanente."
  },
  "orden": [
   "BILDU",
@@ -401,6 +403,85 @@ window.PE=window.PE||{};window.PE.contenido=
   "Energía y exterior"
  ],
  "votaciones": [
+  {
+   "id": "pres-congreso-xvi",
+   "leg": "XVI",
+   "cam": "congreso",
+   "tipo": "otra",
+   "clase": "Elección de la Mesa",
+   "t": "Elección de Cayetana Álvarez de Toledo como presidenta del Congreso",
+   "f": "2026-12-23",
+   "tema": "Instituciones",
+   "estado": "aprobada",
+   "eTxt": "✓ Elegida",
+   "marcador": "186-157",
+   "r": "Primera votación de la XVI Legislatura, secreta y en urna. Álvarez de Toledo (PP) logró la mayoría absoluta a la primera con 186 votos frente a los 157 de Francina Armengol (PSOE), que presidía la cámara; hubo 7 votos en blanco. El resto de la Mesa queda con tres puestos para el PP (con la Presidencia), tres para el PSOE, dos para Vox y uno para ERC: Pepa Millán (Vox) es vicepresidenta primera.",
+   "c": "La presidenta del Congreso ordena los debates y el calendario del pleno y, tras las consultas del Rey, refrenda la propuesta de candidato a la investidura. Es la primera vez que PP y Vox se reparten la Mesa con mayoría.",
+   "v": {
+    "si": [
+     "PP",
+     "VOX",
+     "UPN"
+    ],
+    "no": [
+     "PSOE",
+     "FA",
+     "ERC",
+     "BILDU",
+     "ADELANTE",
+     "COMPROMIS",
+     "BNG"
+    ]
+   },
+   "nv": "Votación secreta: el reparto sale de lo que dijeron los partidos y las crónicas (133 del PP, 52 de Vox y 1 de UPN). «En contra» = votó a Armengol, que según EFE recibió los votos de PSOE, Frente Amplio, ERC, Bildu, Adelante Andalucía, Compromís y BNG, entre otros. No consta a quién votaron Junts, PNV y CC ni quién votó en blanco.",
+   "fu": [
+    {
+     "t": "Infobae (EFE): Cayetana Álvarez de Toledo, elegida presidenta del Congreso con los votos de PP, Vox y UPN",
+     "u": "https://www.infobae.com/espana/agencias/2026/12/23/cayetana-alvarez-de-toledo-elegida-nueva-presidenta-del-congreso-con-los-votos-de-pp-vox-y-upn/"
+    },
+    {
+     "t": "COPE: la constitución de las Cortes, minuto a minuto",
+     "u": "https://www.cope.es/actualidad/al-minuto/sigue-directo-constitucion-cortes-alvarez-toledo-presidira-congreso-rollan-senado-20261223_3498974.html"
+    }
+   ]
+  },
+  {
+   "id": "pres-senado-xvi",
+   "leg": "XVI",
+   "cam": "senado",
+   "tipo": "otra",
+   "clase": "Elección de la Mesa",
+   "t": "Reelección de Pedro Rollán como presidente del Senado",
+   "f": "2026-12-23",
+   "tema": "Instituciones",
+   "estado": "aprobada",
+   "eTxt": "✓ Elegido",
+   "marcador": "156 a favor · 108 en blanco",
+   "r": "Rollán (PP), presidente del Senado desde 2023, fue reelegido a la primera, sin rival, con 156 votos y 108 papeletas en blanco. En la Mesa el PP cede a Vox la vicepresidencia primera (Enrique García-Máiquez) y el PSOE, que tiene la segunda (María Jesús Montero), cede un puesto al Frente Amplio: PP y Vox tienen cuatro de los siete puestos.",
+   "c": "El PP mantiene el control del Senado, que puede retrasar y vetar leyes del Congreso y elige a cuatro magistrados del Tribunal Constitucional (para eso necesita al PSOE).",
+   "v": {
+    "si": [
+     "PP",
+     "VOX",
+     "UPN"
+    ]
+   },
+   "nv": "Votación secreta: los 156 votos cuadran con los 151 senadores del PP (con UPN) más los 5 de Vox. No consta quién votó en blanco.",
+   "fu": [
+    {
+     "t": "Infobae (EFE): Pedro Rollán, del PP, es reelegido presidente del Senado",
+     "u": "https://www.infobae.com/espana/agencias/2026/12/23/pedro-rollan-del-pp-es-reelegido-presidente-del-senado-para-la-nueva-legislatura/"
+    },
+    {
+     "t": "elDiario.es: las derechas reeligen a Pedro Rollán como presidente del Senado",
+     "u": "https://www.eldiario.es/politica/derechas-reeligen-pedro-rollan-presidente-senado_1_13755874.html"
+    },
+    {
+     "t": "Infobae: la constitución del Congreso y el Senado, en directo",
+     "u": "https://www.infobae.com/espana/2026/12/23/constitucion-del-congreso-y-el-senado-en-directo-ultima-hora-sobre-los-nuevos-diputados-la-mayoria-pp-vox-y-cayetana-alvarez-de-toledo/"
+    }
+   ]
+  },
   {
    "id": "vivienda2",
    "cam": "congreso",
@@ -7087,5 +7168,57 @@ window.PE=window.PE||{};window.PE.contenido=
     }
    }
   ]
+ },
+ "camarasXVI": {
+  "congreso": {
+   "total": 350,
+   "mayoria": 176,
+   "esc": {
+    "PP": 132,
+    "PSOE": 117,
+    "VOX": 52,
+    "ERC": 11,
+    "FA": 10,
+    "BILDU": 7,
+    "JUNTS": 5,
+    "ADELANTE": 4,
+    "COMPROMIS": 3,
+    "PNV": 3,
+    "BNG": 2,
+    "CC": 2,
+    "UPN": 2
+   },
+   "nota": "Diputados por candidatura según el escrutinio general del 29-N (la Junta Electoral Central ordenó proclamar a los electos el 12 de diciembre; falta la publicación de los votos en el BOE). En Navarra el PP fue en la lista de UPN: las crónicas cuentan 133 diputados del PP y 1 de UPN. Los grupos parlamentarios se forman en los días siguientes a la constitución.",
+   "fuente": {
+    "t": "Junta Electoral Central y escrutinio general del 29-N (vía Demócrata); sesión constitutiva del 23-D (EFE)",
+    "u": "https://www.infobae.com/espana/agencias/2026/12/23/cayetana-alvarez-de-toledo-elegida-nueva-presidenta-del-congreso-con-los-votos-de-pp-vox-y-upn/"
+   }
+  },
+  "senado": {
+   "total": 267,
+   "mayoria": 134,
+   "esc": {
+    "PP": 151,
+    "SDP": 91,
+    "ERC": 7,
+    "OTROS": 5,
+    "VOX": 5,
+    "BILDU": 4,
+    "JUNTS": 3,
+    "PNV": 1
+   },
+   "etiquetas": {
+    "PP": "PP (con UPN)",
+    "SDP": "Senado de Progreso (PSOE, Frente Amplio, Compromís, Más Madrid)",
+    "ERC": "ERC",
+    "BILDU": "EH Bildu",
+    "OTROS": "Otros (ASG, AHI, BNG, CC, Geroa Bai)"
+   },
+   "nota": "209 senadores elegidos el 29-N y 58 designados por los parlamentos autonómicos. El PP tiene mayoría absoluta con 151; con los 5 de Vox no llega a los tres quintos (161). Los grupos parlamentarios se forman en los días siguientes a la constitución.",
+   "fuente": {
+    "t": "Escrutinio del 29-N y sesión constitutiva del Senado del 23-D (elDiario.es, EFE)",
+    "u": "https://www.eldiario.es/politica/derechas-reeligen-pedro-rollan-presidente-senado_1_13755874.html"
+   }
+  }
  }
 };
